@@ -69,7 +69,7 @@ public final class HopperTransfer {
     }
 
     public static void apply(Move move, boolean moved) {
-        int movedAmount = Math.max(move.before() - move.stack().getCount(), 0);
+        int movedAmount = movedAmount(move);
         int amount = moved ? movedAmount : move.before();
 
         if (amount > 0) {
@@ -80,19 +80,17 @@ public final class HopperTransfer {
             return;
         }
 
-        Tracking.withdrawn(move.stack(), movedAmount(move));
+        Tracking.withdrawn(move.stack(), movedAmount);
         attach(move);
         handOver(move);
 
         Source source = move.source();
-        TrackingWatch.onEnterContainer(
-                move.target(),
-                source == null ? null : source.at(),
-                source == null ? null : source.previous(),
-                move.mark());
+        Vec3 at = source == null ? null : source.at();
+        Vec3 previous = source == null ? null : source.previous();
+        TrackingWatch.onEnterContainer(move.target(), at, previous, move.mark());
 
-        if (source != null && source.pos() == null && source.at() != null) {
-            TrackingWatch.link(source.at(), move.target(), move.mark());
+        if (source != null && source.pos() == null && at != null) {
+            TrackingWatch.link(at, move.target(), move.mark());
         }
     }
 
@@ -112,15 +110,16 @@ public final class HopperTransfer {
 
     private static void attach(Move move) {
         Container target = move.target();
+        int[] targetBefore = move.targetBefore();
 
-        int size = Math.min(target.getContainerSize(), move.targetBefore().length);
+        int size = Math.min(target.getContainerSize(), targetBefore.length);
         int gained = -1;
         boolean ambiguous = false;
 
         for (int slot = 0; slot < size; slot++) {
             ItemStack now = target.getItem(slot);
 
-            if (now.isEmpty() || now.getCount() <= move.targetBefore()[slot]) {
+            if (now.isEmpty() || now.getCount() <= targetBefore[slot]) {
                 continue;
             }
 
@@ -162,10 +161,12 @@ public final class HopperTransfer {
             return exact;
         }
 
+        Direction sourceDirection = direction == null ? null : direction.getOpposite();
+
         for (BlockPos pos : positionsOf(target)) {
             BlockPos sourcePos = target instanceof Hopper
                     ? pos.above()
-                    : direction == null ? null : pos.relative(direction.getOpposite());
+                    : sourceDirection == null ? null : pos.relative(sourceDirection);
 
             if (sourcePos == null) {
                 continue;
@@ -196,9 +197,10 @@ public final class HopperTransfer {
     }
 
     private static List<BlockPos> positionsOf(Container target) {
-        List<BlockPos> positions = new ArrayList<>(2);
+        List<Container> leaves = ContainerUtil.leaves(target);
+        List<BlockPos> positions = new ArrayList<>(leaves.size());
 
-        for (Container leaf : ContainerUtil.leaves(target)) {
+        for (Container leaf : leaves) {
             BlockPos pos = posOf(leaf);
 
             if (pos != null && !positions.contains(pos)) {
@@ -211,7 +213,9 @@ public final class HopperTransfer {
 
     @Nullable
     private static Source exact(Level level, TrackMark mark, ItemStack stack) {
-        for (Map.Entry<BlockPos, TrackingWatch.Watch> entry : TrackingWatch.blocks(level.dimension()).entrySet()) {
+        Map<BlockPos, TrackingWatch.Watch> blocks = TrackingWatch.blocks(level.dimension());
+
+        for (Map.Entry<BlockPos, TrackingWatch.Watch> entry : blocks.entrySet()) {
             if (entry.getValue().mark != mark) {
                 continue;
             }
@@ -225,7 +229,9 @@ public final class HopperTransfer {
             }
         }
 
-        for (Map.Entry<Integer, TrackingWatch.Watch> entry : TrackingWatch.entities(level.dimension()).entrySet()) {
+        Map<Integer, TrackingWatch.Watch> entities = TrackingWatch.entities(level.dimension());
+
+        for (Map.Entry<Integer, TrackingWatch.Watch> entry : entities.entrySet()) {
             if (entry.getValue().mark != mark) {
                 continue;
             }
@@ -282,7 +288,9 @@ public final class HopperTransfer {
     }
 
     private static boolean holds(Container container, ItemStack stack) {
-        for (int slot = 0; slot < container.getContainerSize(); slot++) {
+        int size = container.getContainerSize();
+
+        for (int slot = 0; slot < size; slot++) {
             if (container.getItem(slot) == stack) {
                 return true;
             }

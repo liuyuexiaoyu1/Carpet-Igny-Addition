@@ -22,8 +22,9 @@ public class FlowingFluidMixin {
             BlockPos pos,
             //?>= 1.21.2 ? BlockState blockState,
             FluidState state, CallbackInfo ci) {
-        if (!IGNYSettings.LIQUID_NEVER_SPREAD.value().equals("false")) {
-            if (IGNYSettings.LIQUID_NEVER_SPREAD.value().equals("true") || state.isSource()) {
+        String mode = IGNYSettings.LIQUID_NEVER_SPREAD.value();
+        if (!mode.equals("false")) {
+            if (mode.equals("true") || state.isSource()) {
                 ci.cancel();
             }
         }

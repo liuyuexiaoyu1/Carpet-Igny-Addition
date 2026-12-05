@@ -34,13 +34,8 @@ public class ServerGamePacketListenerImplMixin {
             for (ITask task : TaskManager.getAllActiveTasks()) {
                 if (!(task instanceof VaultTask vaultTask)) continue;
 
-                if (playerName.equals(vaultTask.getLogoutPlayerName())) {
-                    isVaultFake = true;
-                    break;
-                }
-
                 ServerPlayer current = vaultTask.getCurrentFakePlayer();
-                if (current != null && current == this.player) {
+                if (current == this.player || playerName.equals(vaultTask.getLogoutPlayerName())) {
                     isVaultFake = true;
                     break;
                 }

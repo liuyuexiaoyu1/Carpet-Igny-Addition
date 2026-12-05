@@ -6,6 +6,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
+import com.liuyue.igny.helper.itemFlowTracker.ItemFlowTrackerSettings;
+
 //#if >= 1.20.5
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.BundleContents;
@@ -28,6 +30,10 @@ public final class Nesting {
             return mark;
         }
 
+        if (!ItemFlowTrackerSettings.enabled()) {
+            return null;
+        }
+
         //#if >= 1.20.5
         return inContents(
                 stack.get(DataComponents.CONTAINER),
@@ -45,7 +51,8 @@ public final class Nesting {
     @Nullable
     public static TrackMark inContainer(Container container) {
         if (container == null) return null;
-        for (int slot = 0; slot < container.getContainerSize(); slot++) {
+        int size = container.getContainerSize();
+        for (int slot = 0; slot < size; slot++) {
             TrackMark mark = inStack(container.getItem(slot));
 
             if (mark != null) {
@@ -57,7 +64,8 @@ public final class Nesting {
     }
 
     public static boolean holds(Container container, TrackMark mark) {
-        for (int slot = 0; slot < container.getContainerSize(); slot++) {
+        int size = container.getContainerSize();
+        for (int slot = 0; slot < size; slot++) {
             if (inStack(container.getItem(slot)) == mark) {
                 return true;
             }

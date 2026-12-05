@@ -38,8 +38,9 @@ public class EntityMixin {
     @Unique
     private int getNextEntityId(ServerLevel level) {
         int id = 0;
+        var entityMap = ((ChunkMapAccessor) level.getChunkSource().chunkMap).getEntityMap();
 
-        while (id == 0 || ((ChunkMapAccessor) level.getChunkSource().chunkMap).getEntityMap().containsKey(id)) {
+        while (id == 0 || entityMap.containsKey(id)) {
             id = ENTITY_COUNTER.incrementAndGet();
         }
 

@@ -89,7 +89,17 @@ public class Tracking {
     @Nullable
     public static TrackMark getRaw(@Nullable ItemStack stack) {
         List<TrackMark> marks = storedMarks(stack);
-        return marks == null || marks.isEmpty() ? null : marks.get(0);
+
+        if (marks == null || marks.isEmpty()) {
+            return null;
+        }
+
+        if (!ItemFlowTrackerSettings.enabled()) {
+            marksOn(holderOf(stack));
+            return null;
+        }
+
+        return marks.get(0);
     }
 
     public static boolean has(@Nullable ItemStack stack, @Nullable TrackMark mark) {
@@ -125,8 +135,9 @@ public class Tracking {
         }
 
         List<TrackMark> live = null;
+        int size = stored.size();
 
-        for (int slot = 0; slot < stored.size(); slot++) {
+        for (int slot = 0; slot < size; slot++) {
             TrackMark mark = stored.get(slot);
 
             if (isLive(mark)) {

@@ -30,11 +30,13 @@ public class PointedDripstoneBlockMixin {
     private static void maybeTransferFluid(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, float f, CallbackInfo ci, @Local Optional<PointedDripstoneBlock.FluidInfo> optional, @Local Fluid fluid, @Local(ordinal = 1) BlockPos blockPos2){
         //#endif
         if (!IGNYSettings.RENEWABLE_CALCITE.value() || optional.isEmpty()) return;
-        if (optional.get().sourceState().is(Blocks.QUARTZ_BLOCK) && fluid == Fluids.WATER) {
+        PointedDripstoneBlock.FluidInfo fluidInfo = optional.get();
+        if (fluidInfo.sourceState().is(Blocks.QUARTZ_BLOCK) && fluid == Fluids.WATER) {
             BlockState blockState2 = Blocks.CALCITE.defaultBlockState();
-            serverLevel.setBlockAndUpdate((optional.get()).pos(), blockState2);
-            Block.pushEntitiesUp(optional.get().sourceState(), blockState2, serverLevel, optional.get().pos());
-            serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, optional.get().pos(), GameEvent.Context.of(blockState2));
+            BlockPos sourcePos = fluidInfo.pos();
+            serverLevel.setBlockAndUpdate(sourcePos, blockState2);
+            Block.pushEntitiesUp(fluidInfo.sourceState(), blockState2, serverLevel, sourcePos);
+            serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, sourcePos, GameEvent.Context.of(blockState2));
             serverLevel.levelEvent(1504, blockPos2, 0);
         }
     }

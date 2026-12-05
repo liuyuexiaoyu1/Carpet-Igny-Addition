@@ -26,18 +26,19 @@ public abstract class ContainersMixin {
         }
 
         TrackMark blockMark = TrackingWatch.peekBlockMark(level, pos);
+        int containerSize = container.getContainerSize();
 
         if (blockMark != null) {
             int total = 0;
 
-            for (int slot = 0; slot < container.getContainerSize(); slot++) {
+            for (int slot = 0; slot < containerSize; slot++) {
                 total += container.getItem(slot).getCount();
             }
 
             if (total > 0) {
                 TrackMark spilled = Tracking.derive(blockMark, total);
 
-                for (int slot = 0; slot < container.getContainerSize(); slot++) {
+                for (int slot = 0; slot < containerSize; slot++) {
                     ItemStack stack = container.getItem(slot);
 
                     if (!stack.isEmpty()) {
@@ -51,7 +52,7 @@ public abstract class ContainersMixin {
             TrackingWatch.clearBlockMark(level, pos);
         }
 
-        for (int slot = 0; slot < container.getContainerSize(); slot++) {
+        for (int slot = 0; slot < containerSize; slot++) {
             ItemStack stack = container.getItem(slot);
 
             if (stack.isEmpty()) {

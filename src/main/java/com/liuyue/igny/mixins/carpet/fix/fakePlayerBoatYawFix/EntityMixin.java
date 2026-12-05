@@ -25,8 +25,9 @@ public class EntityMixin {
         if (IGNYSettings.FAKE_PLAYER_BOAT_YAW_FIX.value() && cir.getReturnValueZ()) {
             Entity self = (Entity) (Object) this;
             if (self instanceof EntityPlayerMPFake && entity instanceof Boat) {
-                self.setYRot(entity.getYRot());
-                self.setYHeadRot(entity.getYRot());
+                float yRot = entity.getYRot();
+                self.setYRot(yRot);
+                self.setYHeadRot(yRot);
             }
         }
     }

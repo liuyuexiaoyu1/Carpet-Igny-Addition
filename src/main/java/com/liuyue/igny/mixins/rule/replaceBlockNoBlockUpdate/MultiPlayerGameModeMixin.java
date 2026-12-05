@@ -61,7 +61,7 @@ public abstract class MultiPlayerGameModeMixin {
     @Inject(method = "startDestroyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/tutorial/Tutorial;onDestroyBlock(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;F)V", ordinal = 0), cancellable = true)
     private void igny$replace(BlockPos pos, Direction direction, CallbackInfoReturnable<Boolean> cir) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (igny$simulate(minecraft, pos) == null || minecraft.level == null || minecraft.player == null) {
+        if (minecraft.level == null || minecraft.player == null || igny$simulate(minecraft, pos) == null) {
             return;
         }
         BlockState original = minecraft.level.getBlockState(pos);

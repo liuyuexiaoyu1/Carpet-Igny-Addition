@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AmethystClusterBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,6 +38,9 @@ public abstract class LevelMixin {
 
     @Unique
     private boolean igny$initialized = false;
+
+    @Unique
+    private static final Direction[] igny$NEIGHBOR_DIRECTIONS = Direction.values();
 
     @Inject(method = "tickBlockEntities", at = @At("TAIL"))
     private void onTick(CallbackInfo ci) {
@@ -72,10 +76,9 @@ public abstract class LevelMixin {
             boolean isAir = level.getBlockState(pos).isAir();
             boolean changed = false;
             BlockState[] lastStates = igny$neighborSnapshots.computeIfAbsent(pos, k -> new BlockState[6]);
-            Direction[] dirs = Direction.values();
 
             for (int i = 0; i < 6; i++) {
-                BlockState currentState = level.getBlockState(pos.relative(dirs[i]));
+                BlockState currentState = level.getBlockState(pos.relative(igny$NEIGHBOR_DIRECTIONS[i]));
                 if (lastStates[i] == null || !lastStates[i].equals(currentState)) {
                     lastStates[i] = currentState;
                     changed = true;
@@ -134,10 +137,12 @@ public abstract class LevelMixin {
             if (IGNYSettings.TRANSPARENT_NIGHTMARISH_BLOCK.value()) {
                 BlockBehaviour.BlockStateBase state = (BlockBehaviour.BlockStateBase) (Object) this;
                 if (state instanceof BlockState blockState) {
-                    if (RuleUtil.isNightmarishBlock(blockState.getBlock()) || state.getBlock() instanceof AmethystClusterBlock) {
+                    Block block = blockState.getBlock();
+                    boolean amethystCluster = block instanceof AmethystClusterBlock;
+                    if (RuleUtil.isNightmarishBlock(block) || amethystCluster) {
                         if (context instanceof EntityCollisionContext ecc && !(ecc.getEntity() instanceof net.minecraft.world.entity.player.Player)) {
-                            if (state.getBlock() instanceof AmethystClusterBlock) {
-                                if (level.getBlockState(pos.relative(state.getValue(AmethystClusterBlock.FACING).getOpposite())).is(Blocks.BUDDING_AMETHYST)) {
+                            if (amethystCluster) {
+                                if (level.getBlockState(pos.relative(blockState.getValue(AmethystClusterBlock.FACING).getOpposite())).is(Blocks.BUDDING_AMETHYST)) {
                                     cir.setReturnValue(Shapes.empty());
                                 }
                             } else {

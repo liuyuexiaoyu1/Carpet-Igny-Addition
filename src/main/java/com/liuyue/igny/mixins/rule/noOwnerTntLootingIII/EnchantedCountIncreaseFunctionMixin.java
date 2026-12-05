@@ -45,8 +45,8 @@ public abstract class EnchantedCountIncreaseFunctionMixin {
         //#endif
         if (IGNYSettings.NO_OWNER_TNT_LOOTING_III.value() &&
                 damageSource != null &&
-                damageSource.getDirectEntity() instanceof PrimedTnt &&
-                ((PrimedTnt) damageSource.getDirectEntity()).getOwner() == null) {
+                damageSource.getDirectEntity() instanceof PrimedTnt primedTnt &&
+                primedTnt.getOwner() == null) {
             //#if >= 26.3
             //$$ float f = 3 * this.count.value().getFloat(context);
             //#elseif >= 26.1

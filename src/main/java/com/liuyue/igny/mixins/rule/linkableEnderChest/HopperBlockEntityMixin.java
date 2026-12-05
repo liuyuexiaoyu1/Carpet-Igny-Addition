@@ -7,7 +7,6 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.Hopper;
@@ -17,8 +16,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import java.util.List;
 
 @Mixin(value = HopperBlockEntity.class, priority = 999)
 public class HopperBlockEntityMixin {
@@ -32,17 +29,10 @@ public class HopperBlockEntityMixin {
                     IGNYSettings.canGetBlockEntity.set(false);
                     return original.call(level, hopper);
                 }
-                if (level.getBlockEntity(blockPos) instanceof LinkedEnderChest enderChest) {
-                    if (enderChest.igny$isLinked()) {
-                        List<ItemEntity> items = HopperBlockEntity.getItemsAtAndAbove(level, hopper);
-                        if (!items.isEmpty()) {
-                            IGNYSettings.canGetBlockEntity.set(false);
-                            return original.call(level, hopper);
-                        }
-                    } else {
-                        IGNYSettings.canGetBlockEntity.set(false);
-                        return original.call(level, hopper);
-                    }
+                if (level.getBlockEntity(blockPos) instanceof LinkedEnderChest enderChest
+                        && (!enderChest.igny$isLinked() || !HopperBlockEntity.getItemsAtAndAbove(level, hopper).isEmpty())) {
+                    IGNYSettings.canGetBlockEntity.set(false);
+                    return original.call(level, hopper);
                 }
             }
             return original.call(level, hopper);

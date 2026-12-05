@@ -102,18 +102,15 @@ public class EnderChestBlockEntityMixin extends BlockEntity implements Container
     @SuppressWarnings("all")
     @Unique
     private Container igny$getVirtualContainer() {
-        if (LinkedContainerManager.isRuleFully() && this.components().has(DataComponents.CUSTOM_NAME)) //#replace < 1.20.5 ? if (LinkedContainerManager.isRuleFully() && this.saveWithFullMetadata().contains("CustomName", Tag.TAG_STRING))
-        {
-            //#if >= 1.20.5
-            String name = this.components().get(DataComponents.CUSTOM_NAME).getString();
-            //#else
-            /*$$CompoundTag tag = this.saveWithFullMetadata();
-            String name = tag.contains("CustomName", Tag.TAG_STRING)
-            ? Component.Serializer.fromJson(tag.getString("CustomName")).getString() : null;$$*/
-            //#endif
-            return LinkedContainerManager.get(name);
-        }
-        return null;
+        if (!LinkedContainerManager.isRuleFully() || !this.components().has(DataComponents.CUSTOM_NAME)) return null; //#replace < 1.20.5 ? if (!LinkedContainerManager.isRuleFully() || !this.saveWithFullMetadata().contains("CustomName", Tag.TAG_STRING)) return null;
+        //#if >= 1.20.5
+        String name = this.components().get(DataComponents.CUSTOM_NAME).getString();
+        //#else
+        /*$$CompoundTag tag = this.saveWithFullMetadata();
+        String name = tag.contains("CustomName", Tag.TAG_STRING)
+        ? Component.Serializer.fromJson(tag.getString("CustomName")).getString() : null;$$*/
+        //#endif
+        return LinkedContainerManager.get(name);
     }
 
     @Override

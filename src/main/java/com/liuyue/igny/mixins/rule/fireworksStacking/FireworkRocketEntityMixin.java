@@ -22,7 +22,9 @@ public abstract class FireworkRocketEntityMixin {
     private void handleGroupMovement(LivingEntity instance, Vec3 vec3, Operation<Void> original)
     //#endif
     {
-        if (IGNYSettings.FIREWORKS_STACKING.value() != 1) {
+        int maxStack = IGNYSettings.FIREWORKS_STACKING.value();
+
+        if (maxStack != 1) {
             if (!(instance instanceof Player player) || !player.isFallFlying()) {
                 original.call(instance, vec3); //#replace >= 26.4 ? original.call(instance, x, y, z);
                 return;
@@ -36,7 +38,6 @@ public abstract class FireworkRocketEntityMixin {
                 original.call(instance, vec3); //#replace >= 26.4 ? original.call(instance, x, y, z);
                 return;
             }
-            int maxStack = IGNYSettings.FIREWORKS_STACKING.value();
             int totalCount = peers.size();
             int effectiveCount = (maxStack <= 0) ? totalCount : Math.min(totalCount, maxStack);
             double dynamicLimit = 1.5 + (effectiveCount - 1) * 1.0;

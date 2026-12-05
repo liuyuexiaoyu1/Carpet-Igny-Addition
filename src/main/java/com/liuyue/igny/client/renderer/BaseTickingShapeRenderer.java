@@ -8,6 +8,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -70,7 +71,10 @@ public abstract class BaseTickingShapeRenderer {
     private void tick() {
         if (TICKING_SHAPES.isEmpty()) return;
 
-        TICKING_SHAPES.entrySet().removeIf(entry -> {
+        Iterator<Map.Entry<ResourceLocation, ShapeData>> iterator = TICKING_SHAPES.entrySet().iterator();
+
+        while (iterator.hasNext()) {
+            Map.Entry<ResourceLocation, ShapeData> entry = iterator.next();
             ResourceLocation id = entry.getKey();
             ShapeData data = entry.getValue();
 
@@ -78,7 +82,7 @@ public abstract class BaseTickingShapeRenderer {
                 data.remaining--;
                 if (data.remaining < 0) {
                     if (data.smooth) data.isRemoving = true;
-                    else { ShapeManagers.removeShape(id); return true; }
+                    else { ShapeManagers.removeShape(id); iterator.remove(); continue; }
                 }
             }
 
@@ -99,10 +103,9 @@ public abstract class BaseTickingShapeRenderer {
                 updateShape(id, data);
             } else if (data.isRemoving && data.currentSize <= 0f) {
                 ShapeManagers.removeShape(id);
-                return true;
+                iterator.remove();
             }
-            return false;
-        });
+        }
     }
 
     private boolean moveCoords(ShapeData data) {

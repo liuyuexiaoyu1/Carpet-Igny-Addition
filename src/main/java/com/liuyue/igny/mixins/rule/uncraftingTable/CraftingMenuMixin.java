@@ -127,8 +127,9 @@ public abstract class CraftingMenuMixin implements UncraftingState {
 
         int factor = Integer.MAX_VALUE;
         boolean any = false;
+        int gridSize = grid.getContainerSize();
 
-        for (int i = 0; i < base.length && i < grid.getContainerSize(); i++) {
+        for (int i = 0; i < base.length && i < gridSize; i++) {
             ItemStack material = base[i];
 
             if (material == null || material.isEmpty()) {

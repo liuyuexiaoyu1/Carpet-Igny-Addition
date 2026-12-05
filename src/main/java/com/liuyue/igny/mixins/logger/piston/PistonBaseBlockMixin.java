@@ -55,23 +55,36 @@ public abstract class PistonBaseBlockMixin {
         }
     }
 
+    @Unique
+    @Nullable
+    private carpet.logging.Logger pistonLogger(Level level) {
+        if (!IGNYLoggers.piston || level.isClientSide()) return null;
+        carpet.logging.Logger logger = carpet.logging.LoggerRegistry.getLogger("piston");
+        if (logger == null || !logger.hasOnlineSubscribers()) return null;
+        return logger;
+    }
+
     @Inject(method = "triggerEvent", at = @At("HEAD"))
     private void onTriggerEvent(BlockState state, Level level, BlockPos pos, int b0, int b1, CallbackInfoReturnable<Boolean> cir) {
-        if (!IGNYLoggers.piston || level.isClientSide()) return;
-        carpet.logging.Logger logger = carpet.logging.LoggerRegistry.getLogger("piston");
-        if (logger == null || !logger.hasOnlineSubscribers()) return;
-        Direction dir = state.getValue(PistonBaseBlock.FACING);
+        carpet.logging.Logger logger = pistonLogger(level);
+        if (logger == null) return;
         if (b0 != 0 && !this.isSticky) {
-            handleRetract(logger, level, pos, dir, false, null);
+            handleRetract(logger, level, pos, state.getValue(PistonBaseBlock.FACING), false, null);
         }
     }
 
     @Inject(method = "triggerEvent", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z"))
     private void onTriggerEventRemoveBlock(BlockState state, Level level, BlockPos pos, int b0, int b1, CallbackInfoReturnable<Boolean> cir, @Local Direction direction) {
-        if (!IGNYLoggers.piston || level.isClientSide()) return;
-        carpet.logging.Logger logger = carpet.logging.LoggerRegistry.getLogger("piston");
-        if (logger == null || !logger.hasOnlineSubscribers()) return;
-        if (this.isSticky) handleRetract(logger, level, pos, direction, true, null);
+        if (!this.isSticky) return;
+        carpet.logging.Logger logger = pistonLogger(level);
+        if (logger == null) return;
+        handleRetract(logger, level, pos, direction, true, null);
+    }
+
+    @Unique
+    private void appendMovedBlock(MutableComponent hover, Level level, BlockPos from, @Nullable BlockPos to) {
+        String name = BlockUtil.getTranslatedName(level.getBlockState(from).getBlock()).getString();
+        hover.append(Component.literal("\n• " + name + " @ " + from.toShortString() + (to == null ? "" : " → " + to.toShortString())));
     }
 
     @Unique
@@ -83,10 +96,9 @@ public abstract class PistonBaseBlockMixin {
         if (isSticky && !isEmpty) {
             MutableComponent hover = Component.empty();
             hover.append(Component.literal(sTr("igny.logger.piston.pulled.blocks", toPull.size())));
+            Direction opposite = direction.getOpposite();
             for (BlockPos original : toPull) {
-                String name = BlockUtil.getTranslatedName(level.getBlockState(original).getBlock()).getString();
-                BlockPos newPos = original.relative(direction.getOpposite());
-                hover.append(Component.literal("\n• " + name + " @ " + original.toShortString() + " → " + newPos.toShortString()));
+                appendMovedBlock(hover, level, original, original.relative(opposite));
             }
             actionPart = cTr("igny.logger.piston.pull").withStyle(s -> s.withColor(ChatFormatting.LIGHT_PURPLE)
                             .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, hover)) //#replace >= 1.21.5 ? .withHoverEvent(new HoverEvent.ShowText(hover))
@@ -143,9 +155,9 @@ public abstract class PistonBaseBlockMixin {
 
     @Inject(method = "moveBlocks", at = @At(value = "INVOKE", target = "Ljava/util/List;size()I", ordinal = 0))
     private void pushBlocks(Level level, BlockPos blockPos, Direction direction, boolean extend, CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) boolean isExtend, @Local PistonStructureResolver pistonStructureResolver) {
-        if (!IGNYLoggers.piston || !(level instanceof ServerLevel)) return;
-        carpet.logging.Logger logger = carpet.logging.LoggerRegistry.getLogger("piston");
-        if (logger == null || !logger.hasOnlineSubscribers()) return;
+        if (!(level instanceof ServerLevel)) return;
+        carpet.logging.Logger logger = pistonLogger(level);
+        if (logger == null) return;
         List<BlockPos> list = pistonStructureResolver.getToPush();
         List<BlockPos> list2 = pistonStructureResolver.getToDestroy();
         if (!isExtend) {
@@ -153,24 +165,23 @@ public abstract class PistonBaseBlockMixin {
         } else {
             Block block = level.getBlockState(blockPos).getBlock();
             Component actionPart;
-            if (!list.isEmpty() || !list2.isEmpty()) {
+            boolean hasPush = !list.isEmpty();
+            boolean hasDestroy = !list2.isEmpty();
+            if (hasPush || hasDestroy) {
                 MutableComponent hover = Component.empty();
-                if (!list.isEmpty()) {
+                if (hasPush) {
                     hover.append(Component.literal(sTr("igny.logger.piston.pushed.blocks", list.size())));
                     for (BlockPos original : list) {
-                        String name = BlockUtil.getTranslatedName(level.getBlockState(original).getBlock()).getString();
-                        BlockPos newPos = original.relative(direction);
-                        hover.append(Component.literal("\n• " + name + " @ " + original.toShortString() + " → " + newPos.toShortString()));
+                        appendMovedBlock(hover, level, original, original.relative(direction));
                     }
                 }
-                if (!list2.isEmpty()) {
-                    if (!list.isEmpty()) {
+                if (hasDestroy) {
+                    if (hasPush) {
                         hover.append("\n");
                     }
                     hover.append(Component.literal(sTr("igny.logger.piston.destroyed.blocks", list2.size())));
                     for (BlockPos original : list2) {
-                        String name = BlockUtil.getTranslatedName(level.getBlockState(original).getBlock()).getString();
-                        hover.append(Component.literal("\n• " + name + " @ " + original.toShortString()));
+                        appendMovedBlock(hover, level, original, null);
                     }
                 }
                 actionPart = cTr("igny.logger.piston.push").withStyle(s -> s.withColor(ChatFormatting.AQUA)
@@ -191,9 +202,9 @@ public abstract class PistonBaseBlockMixin {
         PistonResolveContext.startRecording();
         try {
             boolean result = original.call(instance);
-            if (IGNYLoggers.piston && !level.isClientSide() && !result) {
-                carpet.logging.Logger logger = carpet.logging.LoggerRegistry.getLogger("piston");
-                if (logger != null && logger.hasOnlineSubscribers()) logPistonExtendFailure(logger, level, pos, true);
+            if (!result) {
+                carpet.logging.Logger logger = pistonLogger(level);
+                if (logger != null) logPistonExtendFailure(logger, level, pos, true);
             }
             return result;
         } finally {
@@ -204,13 +215,12 @@ public abstract class PistonBaseBlockMixin {
     @WrapOperation(method = "moveBlocks", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/piston/PistonStructureResolver;resolve()Z"))
     private boolean wrapPullResolve(PistonStructureResolver instance, Operation<Boolean> original, @Local(argsOnly = true) Level level, @Local(argsOnly = true) BlockPos blockPos, @Local(argsOnly = true) boolean extend) {
         if (extend || !IGNYLoggers.piston || level.isClientSide()) return original.call(instance);
+        carpet.logging.Logger logger = pistonLogger(level);
         PistonResolveContext.startRecording();
         try {
             boolean result = original.call(instance);
-            if (!result) {
-                carpet.logging.Logger logger = carpet.logging.LoggerRegistry.getLogger("piston");
-                if (logger != null && logger.hasOnlineSubscribers())
-                    logPistonExtendFailure(logger, level, blockPos, false);
+            if (!result && logger != null) {
+                logPistonExtendFailure(logger, level, blockPos, false);
             }
             return result;
         } finally {

@@ -62,9 +62,11 @@ public class DaylightDetectorBlockMixin {
     private static int lightLostBelow(Level level, BlockPos pos) {
         int maxY = level.getMaxBuildHeight(); //#replace >= 26.1 ? int maxY = level.getMaxY();
         int lost = 0;
+        int x = pos.getX();
+        int z = pos.getZ();
 
         for (int y = pos.getY() + 1; y <= maxY; y++) {
-            BlockPos scan = new BlockPos(pos.getX(), y, pos.getZ());
+            BlockPos scan = new BlockPos(x, y, z);
             BlockState state = level.getBlockState(scan);
             //#if >= 26.1
             //$$ int dampening = state.getLightDampening();

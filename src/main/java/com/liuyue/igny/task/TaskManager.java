@@ -1,9 +1,9 @@
 package com.liuyue.igny.task;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 public class TaskManager {
     private static final Map<String, ITask> PLAYER_TASK_MAP = new ConcurrentHashMap<>();
@@ -22,9 +22,15 @@ public class TaskManager {
     }
 
     public static List<ITask> getAllActiveTasks() {
-        return PLAYER_TASK_MAP.values().stream()
-                .filter(task -> !task.isStopped())
-                .collect(Collectors.toList());
+        List<ITask> active = new ArrayList<>(PLAYER_TASK_MAP.size());
+
+        for (ITask task : PLAYER_TASK_MAP.values()) {
+            if (!task.isStopped()) {
+                active.add(task);
+            }
+        }
+
+        return active;
     }
 
     public static boolean stopTask(String playerName) {
@@ -80,14 +86,26 @@ public class TaskManager {
 //    }
 
     public static int getPausedCount() {
-        return (int) PLAYER_TASK_MAP.values().stream()
-                .filter(task -> !task.isStopped() && task.isPaused())
-                .count();
+        int count = 0;
+
+        for (ITask task : PLAYER_TASK_MAP.values()) {
+            if (!task.isStopped() && task.isPaused()) {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     public static int getRunningCount() {
-        return (int) PLAYER_TASK_MAP.values().stream()
-                .filter(task -> !task.isStopped() && !task.isPaused())
-                .count();
+        int count = 0;
+
+        for (ITask task : PLAYER_TASK_MAP.values()) {
+            if (!task.isStopped() && !task.isPaused()) {
+                count++;
+            }
+        }
+
+        return count;
     }
 }

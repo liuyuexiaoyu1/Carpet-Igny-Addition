@@ -14,12 +14,16 @@ import org.spongepowered.asm.mixin.injection.At;
 public interface InventoryCarrierMixin {
     @WrapOperation(method = "pickUpItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/SimpleContainer;addItem(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;"))
     private static ItemStack addItem(SimpleContainer instance, ItemStack stack, Operation<ItemStack> original) {
+        if (!IGNYSettings.itemStackCountChanged.get()) {
+            return original.call(instance, stack);
+        }
         int customMax = CustomItemMaxStackSizeDataManager.INSTANCE.getCustomStackSize(stack);
-        if (IGNYSettings.itemStackCountChanged.get() && customMax != -1) {
+        if (customMax != -1) {
             int defaultMaxSize = stack.getItem().getDefaultMaxStackSize();
-            if (stack.getCount() > defaultMaxSize) {
+            int count = stack.getCount();
+            if (count > defaultMaxSize) {
                 ItemStack itemStack = original.call(instance, stack.copyWithCount(defaultMaxSize));
-                stack.setCount(stack.getCount() - defaultMaxSize + itemStack.getCount());
+                stack.setCount(count - defaultMaxSize + itemStack.getCount());
                 return stack;
             }
         }

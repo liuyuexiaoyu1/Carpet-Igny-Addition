@@ -13,6 +13,8 @@ import org.jetbrains.annotations.Nullable;
 public class StairBlockProtocolAdapter implements BlockProtocolStateAdapter {
     public static final StairBlockProtocolAdapter INSTANCE = new StairBlockProtocolAdapter();
 
+    private static final Direction[] DIRECTIONS = Direction.values();
+
     public StairBlockProtocolAdapter() {
     }
 
@@ -32,7 +34,7 @@ public class StairBlockProtocolAdapter implements BlockProtocolStateAdapter {
         int halfOrdinal = (extraProtocolValue & 0b0000_0100) >>> 2;
         int shapeOrdinal = (extraProtocolValue & 0b0011_1000) >>> 3;
         return fromState
-                .setValue(StairBlock.FACING, Direction.values()[facingOrdinal])
+                .setValue(StairBlock.FACING, DIRECTIONS[facingOrdinal])
                 .setValue(StairBlock.HALF, Half.values()[halfOrdinal])
                 .setValue(StairBlock.SHAPE, StairsShape.values()[shapeOrdinal]);
     }

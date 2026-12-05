@@ -25,15 +25,17 @@ public class EntityPlayerActionPackMixin {
     @Unique
     private void dropItemFromSlot(int slot, boolean dropAll) {
         Inventory inv = player.getInventory();
-        if (!inv.getItem(slot).isEmpty()) {
-            player.drop(inv.removeItem(slot, dropAll ? inv.getItem(slot).getCount() : 1), false, true); //#replace >= 26.3 ? player.drop(inv.removeItem(slot, dropAll ? inv.getItem(slot).getCount() : 1), false, Prediction.PREDICTED);
+        ItemStack stack = inv.getItem(slot);
+        if (!stack.isEmpty()) {
+            player.drop(inv.removeItem(slot, dropAll ? stack.getCount() : 1), false, true); //#replace >= 26.3 ? player.drop(inv.removeItem(slot, dropAll ? stack.getCount() : 1), false, Prediction.PREDICTED);
         }
     }
 
     @Unique
     private void dropEnderChestItemFromSlot(int slot, boolean dropAll) {
         int enderChestSlot = slot - 200;
-        ItemStack enderChestItem = player.getEnderChestInventory().getItem(enderChestSlot);
+        net.minecraft.world.Container enderChest = player.getEnderChestInventory();
+        ItemStack enderChestItem = enderChest.getItem(enderChestSlot);
 
         if (!enderChestItem.isEmpty()) {
             ItemStack dropStack = enderChestItem.copy();
@@ -42,11 +44,11 @@ public class EntityPlayerActionPackMixin {
             }
 
             if (dropAll) {
-                player.getEnderChestInventory().setItem(enderChestSlot, ItemStack.EMPTY);
+                enderChest.setItem(enderChestSlot, ItemStack.EMPTY);
             } else {
                 enderChestItem.shrink(1);
                 if (enderChestItem.isEmpty()) {
-                    player.getEnderChestInventory().setItem(enderChestSlot, ItemStack.EMPTY);
+                    enderChest.setItem(enderChestSlot, ItemStack.EMPTY);
                 }
             }
 

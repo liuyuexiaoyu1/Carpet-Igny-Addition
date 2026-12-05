@@ -133,7 +133,15 @@ public final class UncraftingTable {
             found.add(holder);
         }
 
-        found.sort(Comparator.comparing(holder -> keyOf(level, holder)));
+        if (found.size() > 1) {
+            Map<Object, String> sortKeys = new IdentityHashMap<>(found.size() * 2);
+
+            for (Object holder : found) {
+                sortKeys.put(holder, keyOf(level, holder));
+            }
+
+            found.sort(Comparator.comparing(sortKeys::get));
+        }
 
         return found;
     }
@@ -326,8 +334,9 @@ public final class UncraftingTable {
         boolean isShaped = recipe instanceof ShapedRecipe;
         int offsetX = isShaped ? Math.max(0, (3 - width) / 2) : 0;
         int offsetY = isShaped ? Math.max(0, (3 - height) / 2) : 0;
+        int limit = Math.min(items.size(), width * height);
 
-        for (int i = 0; i < items.size() && i < width * height; i++) {
+        for (int i = 0; i < limit; i++) {
             ItemStack material = items.get(i);
 
             if (material.isEmpty()) {
@@ -395,6 +404,10 @@ public final class UncraftingTable {
     }
 
     private static boolean isWhiteVariant(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+
         String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
         return path.startsWith("white_");
     }
@@ -430,7 +443,9 @@ public final class UncraftingTable {
         filling = true;
 
         try {
-            for (int i = 0; i < container.getContainerSize(); i++) {
+            int size = container.getContainerSize();
+
+            for (int i = 0; i < size; i++) {
                 container.setItem(i, grid != null && i < grid.length && grid[i] != null ? grid[i] : ItemStack.EMPTY);
             }
         } finally {
@@ -448,7 +463,9 @@ public final class UncraftingTable {
         filling = true;
 
         try {
-            for (int i = 0; i < container.getContainerSize(); i++) {
+            int size = container.getContainerSize();
+
+            for (int i = 0; i < size; i++) {
                 ItemStack material = base != null && i < base.length ? base[i] : ItemStack.EMPTY;
                 if (material == null) continue;
 
@@ -458,7 +475,7 @@ public final class UncraftingTable {
                 }
 
                 if (factor <= 0 || factor > material.getMaxStackSize()) {
-                    for (int j = 0; j < container.getContainerSize(); j++) {
+                    for (int j = 0; j < size; j++) {
                         container.setItem(j, ItemStack.EMPTY);
                     }
 
@@ -482,9 +499,10 @@ public final class UncraftingTable {
         }
 
         CraftingContainer container = gridContainer(menu);
+        int size = container == null ? 0 : container.getContainerSize();
 
         for (int i = 0; i < target.length; i++) {
-            target[i] = container != null && i < container.getContainerSize() ? container.getItem(i).getCount() : 0;
+            target[i] = i < size ? container.getItem(i).getCount() : 0;
         }
     }
 
@@ -499,7 +517,9 @@ public final class UncraftingTable {
             return;
         }
 
-        for (int i = 0; i < container.getContainerSize(); i++) {
+        int size = container.getContainerSize();
+
+        for (int i = 0; i < size; i++) {
             ItemStack stack = container.getItem(i);
 
             if (stack.isEmpty()) {
@@ -519,7 +539,9 @@ public final class UncraftingTable {
             return true;
         }
 
-        for (int i = 0; i < container.getContainerSize(); i++) {
+        int size = container.getContainerSize();
+
+        for (int i = 0; i < size; i++) {
             if (!container.getItem(i).isEmpty()) {
                 return false;
             }

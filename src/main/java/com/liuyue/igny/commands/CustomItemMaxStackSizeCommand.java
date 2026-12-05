@@ -10,7 +10,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.SharedSuggestionProvider; //#replace >= 26.4 ? import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.item.ItemPredicateArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
@@ -28,7 +28,11 @@ public class CustomItemMaxStackSizeCommand {
         dispatcher.register(Commands.literal("customItemMaxStackSize")
                 .requires(source -> CommandUtil.canUseCommand(source.getPlayer(), IGNYSettings.COMMAND_CUSTOM_ITEM_MAX_STACK_SIZE.value()))
                 .then(Commands.literal("set")
+                        //#if >= 26.4
+                        //$$ .then(Commands.argument("predicate", ItemPredicateArgument.itemPredicate())
+                        //#else
                         .then(Commands.argument("predicate", ItemPredicateArgument.itemPredicate(commandBuildContext))
+                        //#endif
                                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 99))
                                         .executes(context -> {
                                             String pattern = getRawArgumentString(context, "predicate");
@@ -43,7 +47,7 @@ public class CustomItemMaxStackSizeCommand {
                                         }))))
                 .then(Commands.literal("remove")
                         .then(Commands.argument("pattern", StringArgumentType.string())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(CustomItemMaxStackSizeDataManager.INSTANCE.getCurrentData().keySet(), builder))
+                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(CustomItemMaxStackSizeDataManager.INSTANCE.getCurrentData().keySet(), builder)) //#replace >= 26.4 ? .suggests((context, builder) -> SuggestionContext.suggest(CustomItemMaxStackSizeDataManager.INSTANCE.getCurrentData().keySet(), builder))
                                 .executes(context -> {
                                     String pattern = StringArgumentType.getString(context, "pattern");
                                     CustomItemMaxStackSizeDataManager.INSTANCE.remove(pattern, commandBuildContext);

@@ -18,6 +18,7 @@ public class ItemEntityMixin {
         if (!self.level().isClientSide()){
             ItemStack stack = self.getItem();
             if (stack.isEmpty()) return;
+            if (CustomPickupDataManager.INSTANCE.getCurrentData().isEmpty()) return;
             if (!CustomPickupDataManager.INSTANCE.canPickUp(player.getName().getString(), BuiltInRegistries.ITEM.getKey(stack.getItem()).toString())) {
                 ci.cancel();
             }

@@ -16,6 +16,7 @@ import carpet.patches.EntityPlayerMPFake;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -45,6 +46,13 @@ public abstract class PlayerCommandMixin {
         return 0;
     }
 
+    @Unique
+    private static Component enderChestDeniedMessage(ServerPlayer targetPlayer) {
+        return Component.translatable(targetPlayer instanceof EntityPlayerMPFake
+                ? "igny.command.enderchest.no_permission"
+                : "igny.command.enderchest.real_player_op_only");
+    }
+
     @Inject(method = "makeDropCommand", at = @At("HEAD"), cancellable = true, remap = false)
     private static void onMakeDropCommand(String actionName, boolean dropAll, CallbackInfoReturnable<LiteralArgumentBuilder<CommandSourceStack>> cir) {
         LiteralArgumentBuilder<CommandSourceStack> command = literal(actionName);
@@ -57,8 +65,7 @@ public abstract class PlayerCommandMixin {
             int slot = canDropEnderChest ? -2 : -3;
 
             if (!canDropEnderChest && !(targetPlayer instanceof EntityPlayerMPFake)) {
-                Messenger.m(context.getSource(),
-                        Component.translatable("igny.command.enderchest.real_player_op_only"));
+                Messenger.m(context.getSource(), enderChestDeniedMessage(targetPlayer));
                 return 0;
             }
             return manipulation(ap -> ap.drop(slot, dropAll)).run(context);
@@ -74,13 +81,7 @@ public abstract class PlayerCommandMixin {
                     if (targetPlayer == null) return 0;
 
                     if (!CommandUtil.canDropEnderChest(context.getSource(), targetPlayer)) {
-                        Component message;
-                        if (!(targetPlayer instanceof EntityPlayerMPFake)) {
-                            message = Component.translatable("igny.command.enderchest.real_player_op_only");
-                        } else {
-                            message = Component.translatable("igny.command.enderchest.no_permission");
-                        }
-                        Messenger.m(context.getSource(), message);
+                        Messenger.m(context.getSource(), enderChestDeniedMessage(targetPlayer));
                         return 0;
                     }
 
@@ -98,13 +99,7 @@ public abstract class PlayerCommandMixin {
 
                             if (slot >= 200 && slot <= 226) {
                                 if (!CommandUtil.canDropEnderChest(context.getSource(), targetPlayer)) {
-                                    Component message;
-                                    if (!(targetPlayer instanceof EntityPlayerMPFake)) {
-                                        message = Component.translatable("igny.command.enderchest.real_player_op_only");
-                                    } else {
-                                        message = Component.translatable("igny.command.enderchest.no_permission");
-                                    }
-                                    Messenger.m(context.getSource(), message);
+                                    Messenger.m(context.getSource(), enderChestDeniedMessage(targetPlayer));
                                     return 0;
                                 }
                             }

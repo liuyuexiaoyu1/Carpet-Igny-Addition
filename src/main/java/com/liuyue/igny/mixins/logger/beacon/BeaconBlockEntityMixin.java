@@ -27,6 +27,7 @@ import com.liuyue.igny.IGNYServer;$$*/
 //#endif
 
 import java.util.List;
+import java.util.Map;
 
 @Mixin(value = BeaconBlockEntity.class, priority = 999)
 public abstract class BeaconBlockEntityMixin {
@@ -41,42 +42,46 @@ public abstract class BeaconBlockEntityMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getEntitiesOfClass(Ljava/lang/Class;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;")
     )
     private static List<?> wrapApplyEffectsAABB(Level instance, Class<?> aClass, AABB aabb, Operation<List<?>> original, @Local(argsOnly = true) BlockPos pos) {
-        Logger logger = LoggerRegistry.getLogger("beacon");
-        if (logger == null || !IGNYLoggers.beacon || !logger.hasOnlineSubscribers()) return original.call(instance, aClass, aabb);
-        if (instance.isClientSide()) return original.call(instance, aClass, aabb);
-        if (logger.hasOnlineSubscribers() && !instance.isClientSide() && instance instanceof ServerLevel serverLevel) {
-            //#if < 1.20.5
-            /*$$FriendlyByteBuf buf = PacketByteBufs.create();
-            buf.writeBlockPos(pos);
-            buf.writeInt(0x4400FFFF);
-            buf.writeInt(90);
-            buf.writeBoolean(false);
-            buf.writeBoolean(true);
-            buf.writeDouble(aabb.minX); buf.writeDouble(aabb.minY); buf.writeDouble(aabb.minZ);
-            buf.writeDouble(aabb.maxX); buf.writeDouble(aabb.maxY); buf.writeDouble(aabb.maxZ);
-            buf.writeBoolean(true); buf.writeBoolean(false); buf.writeBoolean(true);$$*/
-            //#else
-            BoxPayload payload = new BoxPayload(
-                    pos, 0x2000FFFF, 90, false, true, aabb,
-                    true, false, true
-            );
-            //#endif
-
-            LevelChunk chunk = serverLevel.getChunkAt(pos);
-            ServerChunkCache chunkSource = serverLevel.getChunkSource();
-            chunkSource.chunkMap.getPlayers(chunk.getPos(), false)
-                    .forEach(player -> {
-                        String name = player.getGameProfile().
-                                //#if >= 1.21.10
-                                //$$ name();
-                                //#else
-                                        getName();
-                        //#endif
-                        if (!((LoggerAccessor) logger).getSubscribedOnlinePlayers().containsKey(name)) return;
-
-                        if (ServerPlayNetworking.canSend(player, BoxPayload.TYPE)) ServerPlayNetworking.send(player, payload); //#replace < 1.20.5 ? if (ServerPlayNetworking.canSend(player, IGNYServer.RENDER_BOX_PACKET_ID)) ServerPlayNetworking.send(player, IGNYServer.RENDER_BOX_PACKET_ID, buf);
-                    });
+        if (!IGNYLoggers.beacon || instance.isClientSide() || !(instance instanceof ServerLevel serverLevel)) {
+            return original.call(instance, aClass, aabb);
         }
+        Logger logger = LoggerRegistry.getLogger("beacon");
+        if (logger == null || !logger.hasOnlineSubscribers()) {
+            return original.call(instance, aClass, aabb);
+        }
+        //#if < 1.20.5
+        /*$$FriendlyByteBuf buf = PacketByteBufs.create();
+        buf.writeBlockPos(pos);
+        buf.writeInt(0x4400FFFF);
+        buf.writeInt(90);
+        buf.writeBoolean(false);
+        buf.writeBoolean(true);
+        buf.writeDouble(aabb.minX); buf.writeDouble(aabb.minY); buf.writeDouble(aabb.minZ);
+        buf.writeDouble(aabb.maxX); buf.writeDouble(aabb.maxY); buf.writeDouble(aabb.maxZ);
+        buf.writeBoolean(true); buf.writeBoolean(false); buf.writeBoolean(true);$$*/
+        //#else
+        BoxPayload payload = new BoxPayload(
+                pos, 0x2000FFFF, 90, false, true, aabb,
+                true, false, true
+        );
+        //#endif
+
+        LevelChunk chunk = serverLevel.getChunkAt(pos);
+        ServerChunkCache chunkSource = serverLevel.getChunkSource();
+        Map<String, String> subscribed = ((LoggerAccessor) logger).getSubscribedOnlinePlayers();
+        if (subscribed.isEmpty()) return original.call(instance, aClass, aabb);
+        chunkSource.chunkMap.getPlayers(chunk.getPos(), false)
+                .forEach(player -> {
+                    String name = player.getGameProfile().
+                            //#if >= 1.21.10
+                            //$$ name();
+                            //#else
+                                    getName();
+                    //#endif
+                    if (!subscribed.containsKey(name)) return;
+
+                    if (ServerPlayNetworking.canSend(player, BoxPayload.TYPE)) ServerPlayNetworking.send(player, payload); //#replace < 1.20.5 ? if (ServerPlayNetworking.canSend(player, IGNYServer.RENDER_BOX_PACKET_ID)) ServerPlayNetworking.send(player, IGNYServer.RENDER_BOX_PACKET_ID, buf);
+                });
         return original.call(instance, aClass, aabb);
     }
 
@@ -85,16 +90,19 @@ public abstract class BeaconBlockEntityMixin {
             at = @At(value = "INVOKE", target = "Ljava/util/List;isEmpty()Z", ordinal = 1)
     )
     private static boolean wrapTickCheckActive(List<?> list, Operation<Boolean> original, @Local(argsOnly = true) BeaconBlockEntity beacon) {
-        BlockPos pos = beacon.getBlockPos();
         Level level = beacon.getLevel();
+        if (!IGNYLoggers.beacon || level == null || level.isClientSide() || !(level instanceof ServerLevel serverLevel)) {
+            return original.call(list);
+        }
         Logger logger = LoggerRegistry.getLogger("beacon");
-        if (level == null ||
-                level.isClientSide() ||
-                logger == null ||
-                !IGNYLoggers.beacon ||
-                !logger.hasOnlineSubscribers()) return original.call(list);
+        if (logger == null || !logger.hasOnlineSubscribers()) {
+            return original.call(list);
+        }
+        Map<String, String> subscribed = ((LoggerAccessor) logger).getSubscribedOnlinePlayers();
 
-        if (logger.hasOnlineSubscribers() && level instanceof ServerLevel serverLevel && (list.isEmpty() || updateBase(level, pos.getX(), pos.getY(), pos.getZ()) == 0)) {
+        BlockPos pos = beacon.getBlockPos();
+        if (list.isEmpty() || updateBase(level, pos.getX(), pos.getY(), pos.getZ()) == 0) {
+            if (subscribed.isEmpty()) return original.call(list);
             //#if < 1.20.5
             /*$$FriendlyByteBuf stopBuf = PacketByteBufs.create();
             stopBuf.writeBlockPos(pos);
@@ -105,7 +113,7 @@ public abstract class BeaconBlockEntityMixin {
             stopBuf.writeBoolean(true); stopBuf.writeBoolean(false); stopBuf.writeBoolean(true);$$*/
             //#else
             BoxPayload stopPayload = new BoxPayload(
-                    beacon.getBlockPos(), 0, 0, false, true, new AABB(beacon.getBlockPos()),
+                    pos, 0, 0, false, true, new AABB(pos),
                     true, false, true
             );
             //#endif
@@ -117,7 +125,7 @@ public abstract class BeaconBlockEntityMixin {
                         //#else
                                 getName();
                 //#endif
-                if (!((LoggerAccessor) logger).getSubscribedOnlinePlayers().containsKey(name)) continue;
+                if (!subscribed.containsKey(name)) continue;
 
                 if (ServerPlayNetworking.canSend(player, BoxPayload.TYPE)) ServerPlayNetworking.send(player, stopPayload); //#replace < 1.20.5 ? if (ServerPlayNetworking.canSend(player, IGNYServer.RENDER_BOX_PACKET_ID)) ServerPlayNetworking.send(player, IGNYServer.RENDER_BOX_PACKET_ID, stopBuf);
             }

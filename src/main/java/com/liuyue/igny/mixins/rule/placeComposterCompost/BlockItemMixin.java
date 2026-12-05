@@ -1,6 +1,7 @@
 package com.liuyue.igny.mixins.rule.placeComposterCompost;
 
 import com.liuyue.igny.IGNYSettings;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Blocks;
@@ -19,7 +20,8 @@ public class BlockItemMixin {
     )
     private BlockState getPlacementState(BlockState originalState, BlockPlaceContext ctx) {
         if (originalState != null && originalState.is(Blocks.COMPOSTER)) {
-            if (ctx.getPlayer() != null && ctx.getPlayer().isShiftKeyDown()) {
+            Player player = ctx.getPlayer();
+            if (player != null && player.isShiftKeyDown()) {
                 int level = Math.min(8, Math.max(0, IGNYSettings.PLACE_COMPOSTER_COMPOST.value()));
                 return originalState.setValue(ComposterBlock.LEVEL, level);
             }

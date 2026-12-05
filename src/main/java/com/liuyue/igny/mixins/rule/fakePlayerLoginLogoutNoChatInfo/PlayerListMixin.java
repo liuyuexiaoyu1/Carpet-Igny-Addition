@@ -27,13 +27,8 @@ public class PlayerListMixin {
             for (ITask task : TaskManager.getAllActiveTasks()) {
                 if (!(task instanceof VaultTask vaultTask)) continue;
 
-                if (fakeName.equals(vaultTask.getPendingFakeName())) {
-                    isVaultFake = true;
-                    break;
-                }
-
                 ServerPlayer current = vaultTask.getCurrentFakePlayer();
-                if (current != null && current == serverPlayer) {
+                if (current == serverPlayer || fakeName.equals(vaultTask.getPendingFakeName())) {
                     isVaultFake = true;
                     break;
                 }

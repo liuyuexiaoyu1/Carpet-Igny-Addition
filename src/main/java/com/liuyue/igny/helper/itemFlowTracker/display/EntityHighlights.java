@@ -22,6 +22,7 @@ public final class EntityHighlights {
     private static final DisplayIndex<Integer, HighlightEntry> DISPLAYS = new DisplayIndex<>();
 
     public static void tick(ServerLevel level) {
+        long now = level.getGameTime();
         ResourceKey<Level> dimension = level.dimension();
         Map<Integer, TrackingWatch.Watch> watches = TrackingWatch.entities(dimension);
         Iterator<Map.Entry<Integer, TrackingWatch.Watch>> it = watches.entrySet().iterator();
@@ -35,12 +36,12 @@ public final class EntityHighlights {
 
             if (entity == null) {
                 if (watch.dormantSince == 0L) {
-                    watch.dormantSince = level.getGameTime();
+                    watch.dormantSince = now;
                 }
 
                 dispose(dimension, id, tracked);
 
-                if (level.getGameTime() - watch.dormantSince > TrackingWatch.DORMANT_TICKS) {
+                if (now - watch.dormantSince > TrackingWatch.DORMANT_TICKS) {
                     it.remove();
                 }
 
@@ -68,14 +69,14 @@ public final class EntityHighlights {
             if (mark == null) {
                 dispose(dimension, id, tracked);
 
-                if (level.getGameTime() - watch.lastTouched > PRUNE_TICKS) {
+                if (now - watch.lastTouched > PRUNE_TICKS) {
                     it.remove();
                 }
 
                 continue;
             }
 
-            watch.lastTouched = level.getGameTime();
+            watch.lastTouched = now;
 
             if (tracked == null || !mark.equals(tracked.mark)) {
                 HighlightEntry fresh = new HighlightEntry();

@@ -14,6 +14,8 @@ import org.jetbrains.annotations.Nullable;
 public class FlowerBedBlockProtocolAdapter implements MultiStageBlockProtocolStateAdapter, BlockProtocolStateAdapter {
     public static final FlowerBedBlockProtocolAdapter INSTANCE = new FlowerBedBlockProtocolAdapter();
 
+    private static final Direction[] DIRECTIONS = Direction.values();
+
     //#if >= 1.21.5
     /*$$private static final Property<Direction> FACING = net.minecraft.world.level.block.FlowerBedBlock.FACING;
     private static final IntegerProperty AMOUNT = net.minecraft.world.level.block.FlowerBedBlock.AMOUNT;$$*/
@@ -68,7 +70,7 @@ public class FlowerBedBlockProtocolAdapter implements MultiStageBlockProtocolSta
 
         
         if (!isTarget(blockWorldState)) {
-            newState = newState.setValue(FACING, Direction.values()[facingOrdinal]);
+            newState = newState.setValue(FACING, DIRECTIONS[facingOrdinal]);
         }
 
         if (newState.getValue(AMOUNT) > maxAmount) {

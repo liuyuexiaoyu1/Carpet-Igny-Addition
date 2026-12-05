@@ -24,6 +24,9 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class BuddingAmethystBlockMixin implements BonemealableBlock {
     @Unique ThreadLocal<Boolean> IS_BONEMEAL = ThreadLocal.withInitial(() -> false);
 
+    @Unique
+    private static final Direction[] DIRECTIONS = Direction.values();
+
     @Shadow
     protected abstract void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random);
 
@@ -39,21 +42,15 @@ public abstract class BuddingAmethystBlockMixin implements BonemealableBlock {
         if (!IGNYSettings.BONEMEALABLE_AMETHYST.value()) {
             return false;
         }
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : DIRECTIONS) {
             BlockPos targetPos = pos.relative(direction);
             BlockState targetState = level.getBlockState(targetPos);
             if (BuddingAmethystBlock.canClusterGrowAtState(targetState)) {
                 return true;
             }
-            if (targetState.is(Blocks.SMALL_AMETHYST_BUD)
-                            && targetState.getValue(AmethystClusterBlock.FACING) == direction) {
-                return true;
-            }
-            if (targetState.is(Blocks.MEDIUM_AMETHYST_BUD)
-                            && targetState.getValue(AmethystClusterBlock.FACING) == direction) {
-                return true;
-            }
-            if (targetState.is(Blocks.LARGE_AMETHYST_BUD)
+            if ((targetState.is(Blocks.SMALL_AMETHYST_BUD)
+                    || targetState.is(Blocks.MEDIUM_AMETHYST_BUD)
+                    || targetState.is(Blocks.LARGE_AMETHYST_BUD))
                     && targetState.getValue(AmethystClusterBlock.FACING) == direction) {
                 return true;
             }

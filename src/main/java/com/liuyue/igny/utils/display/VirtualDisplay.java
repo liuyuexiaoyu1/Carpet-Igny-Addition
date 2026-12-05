@@ -141,10 +141,12 @@ public final class VirtualDisplay {
         this.entity.setPos(entity.getX(), entity.getY(), entity.getZ());
 
         AABB box = entity.getBoundingBox();
+        double width = box.getXsize();
+        double height = box.getYsize();
 
-        if (this.lastWidth != box.getXsize() || this.lastHeight != box.getYsize()) {
-            this.lastWidth = box.getXsize();
-            this.lastHeight = box.getYsize();
+        if (this.lastWidth != width || this.lastHeight != height) {
+            this.lastWidth = width;
+            this.lastHeight = height;
             this.transform(Shapes.entity(entity, box));
         }
 

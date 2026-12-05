@@ -13,6 +13,10 @@ import java.awt.Color;
 
 public class BoxRenderer extends BaseTickingShapeRenderer {
     public static final BoxRenderer INSTANCE = new BoxRenderer();
+
+    private static final float WIREFRAME_EDGE_WIDTH = 0.5F;
+    private static final int LINE_COLOR = 0xFFFFFFFF;
+
     private BoxRenderer() { super("box"); }
 
     public static void addBox(BlockPos pos, int color, int durationTicks, boolean permanent, boolean depthTest,
@@ -24,7 +28,7 @@ public class BoxRenderer extends BaseTickingShapeRenderer {
 
         if (withLine) {
             ResourceLocation lineId = ResourceLocation.parse(id.toString() + "_line"); //#replace <= 1.20.6 ? ResourceLocation lineId = ResourceLocation.tryParse(id.toString() + "_line");
-            INSTANCE.processUpdate(lineId, pos, 0xFFFFFFFF, durationTicks, permanent, lineDepthTest, smooth, minX, minY, minZ, maxX, maxY, maxZ);
+            INSTANCE.processUpdate(lineId, pos, LINE_COLOR, durationTicks, permanent, lineDepthTest, smooth, minX, minY, minZ, maxX, maxY, maxZ);
         }
     }
 
@@ -32,17 +36,17 @@ public class BoxRenderer extends BaseTickingShapeRenderer {
                                boolean depthTest, boolean smooth, double minX, double minY, double minZ,
                                double maxX, double maxY, double maxZ) {
         long remaining = permanent ? Long.MAX_VALUE : (long) ticks;
+        ShapeData existing = TICKING_SHAPES.get(id);
 
-        if (TICKING_SHAPES.containsKey(id)) {
-            ShapeData data = TICKING_SHAPES.get(id);
-            data.remaining = remaining;
-            data.isRemoving = false;
-            data.minX = minX;
-            data.minY = minY;
-            data.minZ = minZ;
-            data.maxX = maxX;
-            data.maxY = maxY;
-            data.maxZ = maxZ;
+        if (existing != null) {
+            existing.remaining = remaining;
+            existing.isRemoving = false;
+            existing.minX = minX;
+            existing.minY = minY;
+            existing.minZ = minZ;
+            existing.maxX = maxX;
+            existing.maxY = maxY;
+            existing.maxZ = maxZ;
         } else {
             ShapeData data = new ShapeData(pos, color, remaining, depthTest, smooth, minX, minY, minZ, maxX, maxY, maxZ);
             TICKING_SHAPES.put(id, data);
@@ -93,7 +97,7 @@ public class BoxRenderer extends BaseTickingShapeRenderer {
         Vec3 max = new Vec3(x2, y2, z2);
         ShapeManagers.removeShape(id);
         Shape shape = id.getPath().endsWith("_line")
-                ? ShapeGenerator.generateBoxWireframe().seeThrough(!dt).aabb(min, max).edgeWidth(0.5f).color(color).build(Shape.RenderingType.BATCH)
+                ? ShapeGenerator.generateBoxWireframe().seeThrough(!dt).aabb(min, max).edgeWidth(WIREFRAME_EDGE_WIDTH).color(color).build(Shape.RenderingType.BATCH)
                 : ShapeGenerator.generateBoxFace().seeThrough(!dt).aabb(min, max).color(color).build(Shape.RenderingType.BATCH);
         ShapeManagers.addShape(id, shape);
     }

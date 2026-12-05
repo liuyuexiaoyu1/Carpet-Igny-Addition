@@ -21,8 +21,8 @@ public class FrogMixin {
     private void instantEatTick(CallbackInfo ci) {
         Frog frog = (Frog) (Object) this;
         Level level = frog.level();
-        if (frog.level().isClientSide() || !IGNYSettings.INSTANT_FROG_EAT.value() || !(level instanceof ServerLevel)) return;
-        List<LivingEntity> targets = frog.level().getEntitiesOfClass(
+        if (level.isClientSide() || !IGNYSettings.INSTANT_FROG_EAT.value() || !(level instanceof ServerLevel)) return;
+        List<LivingEntity> targets = level.getEntitiesOfClass(
                 LivingEntity.class,
                 frog.getBoundingBox().inflate(10.0D),
                 entity -> Frog.canEat(entity) && entity.isAlive()
@@ -36,7 +36,7 @@ public class FrogMixin {
     @Unique
     @SuppressWarnings("unused")
     private void executeEat(ServerLevel level, Frog frog, LivingEntity target) {
-        frog.level().playSound(null, frog.getX(), frog.getY(), frog.getZ(),
+        level.playSound(null, frog.getX(), frog.getY(), frog.getZ(),
                 net.minecraft.sounds.SoundEvents.FROG_EAT,
                 net.minecraft.sounds.SoundSource.NEUTRAL, 2.0F, 1.0F);
         if (target.isAlive()) {

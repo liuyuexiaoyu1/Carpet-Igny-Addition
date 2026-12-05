@@ -46,7 +46,8 @@ public class TickUtil {
             //#elseif > 1.19.4
             //$$ TickRateManager manager = ((MinecraftServerInterface)server).getTickRateManager();
             //#endif
-            if (!IGNYSettings.BETTER_SPRINT_GAME_TICK.value().equals("false")) {
+            String mode = IGNYSettings.BETTER_SPRINT_GAME_TICK.value();
+            if (!mode.equals("false")) {
                 boolean sprint = TickUtil.shouldSprint(server);
 
                 if (sprint != lastSprint) {

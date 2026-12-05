@@ -130,7 +130,8 @@ public abstract class FishingHookMixin {
             return;
         }
         Level level = self.level();
-        Vec3 next = self.position().add(self.getDeltaMovement());
+        Vec3 position = self.position();
+        Vec3 next = position.add(self.getDeltaMovement());
 
         //#if >= 1.21.11
         /*$$net.minecraft.world.level.border.WorldBorder border = level instanceof ServerLevel serverLevel
@@ -196,11 +197,12 @@ public abstract class FishingHookMixin {
         if (pull.length() <= 0.01) {
             return;
         }
+        Vec3 playerPos = player.position();
         player.addDeltaMovement(pull.normalize().scale(3.0).add(0.0, 0.4, 0.0));
 
 
         if (player instanceof GrappleFallGuard guard) {
-            guard.igny$startGrappleImpulse(new Vec3(target.x(), Math.min(target.y(), player.position().y()), target.z()));
+            guard.igny$startGrappleImpulse(new Vec3(target.x(), Math.min(target.y(), playerPos.y()), target.z()));
         }
 
         //#if < 1.21.11

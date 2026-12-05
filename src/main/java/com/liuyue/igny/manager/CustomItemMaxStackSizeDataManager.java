@@ -67,7 +67,11 @@ public class CustomItemMaxStackSizeDataManager extends BaseDataManager<Map<Strin
         this.customStacks.clear();
         this.customStacks.putAll(data);
         if (server != null) {
+            //#if >= 26.4
+            //$$ rebuildRuntimeRules(CommandBuildContext.simple(server.getWorldData().enabledFeatures()));
+            //#else
             rebuildRuntimeRules(CommandBuildContext.simple(server.registryAccess(), server.getWorldData().enabledFeatures()));
+            //#endif
         }
     }
 
@@ -117,10 +121,14 @@ public class CustomItemMaxStackSizeDataManager extends BaseDataManager<Map<Strin
         this.customStacks.putAll(newData);
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null && mc.getConnection() != null) {
+            //#if >= 26.4
+            //$$ rebuildRuntimeRules(CommandBuildContext.simple(mc.getConnection().enabledFeatures()));
+            //#else
             rebuildRuntimeRules(CommandBuildContext.simple(
                     mc.getConnection().registryAccess(),
                     mc.getConnection().enabledFeatures()
             ));
+            //#endif
         }
     }
 
@@ -128,7 +136,11 @@ public class CustomItemMaxStackSizeDataManager extends BaseDataManager<Map<Strin
         List<StackRule> newRules = new ArrayList<>();
         customStacks.forEach((pattern, count) -> {
             try {
+                //#if >= 26.4
+                //$$ var result = ItemPredicateArgument.itemPredicate().parse(new StringReader(pattern));
+                //#else
                 var result = ItemPredicateArgument.itemPredicate(context).parse(new StringReader(pattern));
+                //#endif
                 newRules.add(new StackRule(pattern, result, count));
             } catch (Exception e) {
                 ResourceLocation rl = ResourceLocation.tryParse(pattern);

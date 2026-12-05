@@ -42,15 +42,17 @@ public class StarLightInterfaceMixin {
     @SuppressWarnings("all")
     private boolean shouldEnqueueLightTask() {
         if (!IGNYSettings.SCALABLELUX_COMPATIBLE.value()) return true;
-        if (RuleUtil.getCarpetRulesValue("carpet-tis-addition", "lightUpdates") == null) return true;
-        return !"ignored".equalsIgnoreCase(((Enum<?>) RuleUtil.getCarpetRulesValue("carpet-tis-addition", "lightUpdates")).name()) &&
-                !"off".equalsIgnoreCase(((Enum<?>) RuleUtil.getCarpetRulesValue("carpet-tis-addition", "lightUpdates")).name());
+        Object lightUpdates = RuleUtil.getCarpetRulesValue("carpet-tis-addition", "lightUpdates");
+        if (lightUpdates == null) return true;
+        String name = ((Enum<?>) lightUpdates).name();
+        return !"ignored".equalsIgnoreCase(name) && !"off".equalsIgnoreCase(name);
     }
 
     @Unique
     private boolean shouldExecuteLightTask() {
         if (!IGNYSettings.SCALABLELUX_COMPATIBLE.value()) return true;
-        if (RuleUtil.getCarpetRulesValue("carpet-tis-addition", "lightUpdates") == null) return true;
-        return !"suppressed".equalsIgnoreCase(((Enum<?>) RuleUtil.getCarpetRulesValue("carpet-tis-addition", "lightUpdates")).name());
+        Object lightUpdates = RuleUtil.getCarpetRulesValue("carpet-tis-addition", "lightUpdates");
+        if (lightUpdates == null) return true;
+        return !"suppressed".equalsIgnoreCase(((Enum<?>) lightUpdates).name());
     }
 }

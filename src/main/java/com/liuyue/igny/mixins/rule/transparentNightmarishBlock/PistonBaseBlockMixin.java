@@ -31,11 +31,9 @@ public class PistonBaseBlockMixin {
 
     @WrapOperation(method = "triggerEvent", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z"))
     private boolean triggerEvent(Level instance, BlockPos pos, boolean isMoving, Operation<Boolean> original) {
-        if (IGNYSettings.TRANSPARENT_NIGHTMARISH_BLOCK.value()) {
-            if (RuleUtil.isNightmarishBlock(instance.getBlockState(pos).getBlock())) {
-                return false;
-            }
-            return original.call(instance, pos, isMoving);
+        if (IGNYSettings.TRANSPARENT_NIGHTMARISH_BLOCK.value()
+                && RuleUtil.isNightmarishBlock(instance.getBlockState(pos).getBlock())) {
+            return false;
         }
         return original.call(instance, pos, isMoving);
     }

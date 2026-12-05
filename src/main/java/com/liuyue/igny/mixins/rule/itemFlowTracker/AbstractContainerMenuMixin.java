@@ -69,8 +69,9 @@ public abstract class AbstractContainerMenuMixin {
 
         DyeColor dye = ItemUtil.dyeOf(player.getOffhandItem());
         Container playerInventory = player.getInventory();
+        int slotCount = this.slots.size();
 
-        for (int i = 0; i < this.slots.size() && i < before.length; i++) {
+        for (int i = 0; i < slotCount && i < before.length; i++) {
             Slot slot = this.slots.get(i);
 
             if (slot.container == playerInventory) {
@@ -133,8 +134,9 @@ public abstract class AbstractContainerMenuMixin {
         }
 
         ItemStack source = null;
+        int slotCount = this.slots.size();
 
-        for (int i = 0; i < before.length && i < this.slots.size(); i++) {
+        for (int i = 0; i < before.length && i < slotCount; i++) {
             ItemStack candidate = before[i];
 
             if (candidate == null || !Tracking.isMarked(candidate) || !igny$sameStack(candidate, destination)) {

@@ -97,9 +97,10 @@ public abstract class UncraftingMenuMixin {
                     Object selected = current == null || current.isEmpty() ? null : current.get(Math.min(state.igny$uncraftIndex(), current.size() - 1));
                     List<?> refreshed = UncraftingTable.refine(player.level(), current, products.getCount());
                     int at = selected == null ? -1 : refreshed.indexOf(selected);
+                    int start = Math.max(at, 0);
                     state.igny$setUncraftCandidates(refreshed);
-                    state.igny$setUncraftIndex(Math.max(at, 0));
-                    igny$rewrite(menu, state, player, refreshed.isEmpty() ? null : refreshed.get(Math.max(at, 0)), products.getCount());
+                    state.igny$setUncraftIndex(start);
+                    igny$rewrite(menu, state, player, refreshed.isEmpty() ? null : refreshed.get(start), products.getCount());
                     result.setChanged();
                     menu.broadcastChanges();
                 }

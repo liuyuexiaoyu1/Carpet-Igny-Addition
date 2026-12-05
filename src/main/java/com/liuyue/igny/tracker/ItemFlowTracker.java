@@ -11,15 +11,20 @@ import net.minecraft.server.level.ServerLevel;
 
 public final class ItemFlowTracker {
 
+    private static boolean cleared = true;
+
     public static void tick(MinecraftServer server) {
         Tracking.sweepExhaustedSessions();
 
         if (!ItemFlowTrackerSettings.enabled()) {
-            if (BlockHighlights.active() || EntityHighlights.active() || PathTrails.active() || TrackingWatch.pending()) {
+            if (cleared) {
                 clearAll();
+                cleared = false;
             }
             return;
         }
+
+        cleared = true;
 
         for (ServerLevel level : server.getAllLevels()) {
             BlockHighlights.tick(level);

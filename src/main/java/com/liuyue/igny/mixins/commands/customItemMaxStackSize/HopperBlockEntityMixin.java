@@ -80,8 +80,9 @@ public abstract class HopperBlockEntityMixin extends BlockEntity {
             ItemStack split = stack.split(stack.getMaxStackSize());
             int count = split.getCount();
             ItemStack result = original.call(from, to, split.copy(), side);
-            stack.grow(result.getCount());
-            if (count != result.getCount()) {
+            int remaining = result.getCount();
+            stack.grow(remaining);
+            if (count != remaining) {
                 bl.set(true);
             }
             return stack;

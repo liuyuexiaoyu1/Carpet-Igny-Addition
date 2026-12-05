@@ -36,22 +36,25 @@ public class TrialSpawnerMixin {
         if (objectArrayList.isEmpty()) return;
 
         RandomSource random = serverLevel.getRandom();
+        int multiplier = IGNYSettings.TRIAL_SPAWNER_LOOT_MULTIPLIER.value();
 
-        if (IGNYSettings.TRIAL_SPAWNER_LOOT_MULTIPLIER.value() != 1) {
+        if (multiplier != 1) {
             ObjectArrayList<ItemStack> newList = new ObjectArrayList<>();
             for (ItemStack stack : objectArrayList) {
-                int count = (int) (double) (stack.getCount() * IGNYSettings.TRIAL_SPAWNER_LOOT_MULTIPLIER.value());
+                int count = (int) (double) (stack.getCount() * multiplier);
                 if (count <= 0) continue;
                 ItemStack newStack = stack.copy();
-                newStack.setCount(Math.min(count, newStack.getMaxStackSize()));
+                int maxStackSize = newStack.getMaxStackSize();
+                newStack.setCount(Math.min(count, maxStackSize));
                 newList.add(newStack);
 
-                int remaining = count - newStack.getMaxStackSize();
+                int remaining = count - maxStackSize;
                 while (remaining > 0) {
                     ItemStack extra = stack.copy();
-                    extra.setCount(Math.min(remaining, extra.getMaxStackSize()));
+                    int extraMax = extra.getMaxStackSize();
+                    extra.setCount(Math.min(remaining, extraMax));
                     newList.add(extra);
-                    remaining -= extra.getMaxStackSize();
+                    remaining -= extraMax;
                 }
             }
             objectArrayList.clear();
@@ -70,9 +73,9 @@ public class TrialSpawnerMixin {
                 }
                 if (!hasKey) {
                     if (this.isOminous) {
-                        objectArrayList.add(new ItemStack(Items.OMINOUS_TRIAL_KEY, IGNYSettings.TRIAL_SPAWNER_LOOT_MULTIPLIER.value()));
+                        objectArrayList.add(new ItemStack(Items.OMINOUS_TRIAL_KEY, multiplier));
                     }else {
-                        objectArrayList.add(new ItemStack(Items.TRIAL_KEY, IGNYSettings.TRIAL_SPAWNER_LOOT_MULTIPLIER.value()));
+                        objectArrayList.add(new ItemStack(Items.TRIAL_KEY, multiplier));
                     }
                 }
             }

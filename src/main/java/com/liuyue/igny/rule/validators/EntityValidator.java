@@ -35,7 +35,12 @@ public final class EntityValidator {
         if (value == null || value.equals("#none") || value.startsWith("#")) {
             return true;
         }
-        return parseEntityNames(value).stream().allMatch(EntityValidator::isValidEntityType);
+        for (String name : parseEntityNames(value)) {
+            if (!isValidEntityType(name)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static void applyChange(String value, Set<String> targetSet) {

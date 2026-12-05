@@ -20,13 +20,17 @@ public final class CrafterUncrafting {
 
     @Nullable
     public static Result tryUncraft(ServerLevel level, CrafterBlockEntity crafter) {
-        Component name = crafter.getCustomName();
-
-        if (!UncraftingTable.isUncraftMode(name)) {
+        if (!UncraftingTable.isActive()) {
             return null;
         }
 
+        Component name = crafter.getCustomName();
         int index = UncraftingTable.indexOf(name);
+
+        if (index <= 0) {
+            return null;
+        }
+
         ItemStack input = crafter.getItem(UncraftingTable.CRAFTER_RESULT_SLOT);
 
         if (input.isEmpty()) {

@@ -12,6 +12,8 @@ import org.jetbrains.annotations.Nullable;
 public class RepeaterBlockProtocolAdapter implements BlockProtocolStateAdapter {
     public static final RepeaterBlockProtocolAdapter INSTANCE = new RepeaterBlockProtocolAdapter();
 
+    private static final Direction[] DIRECTIONS = Direction.values();
+
     public RepeaterBlockProtocolAdapter() {
     }
 
@@ -37,7 +39,7 @@ public class RepeaterBlockProtocolAdapter implements BlockProtocolStateAdapter {
 
         boolean locked = (extraProtocolValue & 0b0001_0000) != 0;
         BlockState newState = fromState
-                .setValue(HorizontalDirectionalBlock.FACING, Direction.values()[facingIndex])
+                .setValue(HorizontalDirectionalBlock.FACING, DIRECTIONS[facingIndex])
                 .setValue(RepeaterBlock.DELAY, delay)
                 .setValue(RepeaterBlock.LOCKED, locked);
 

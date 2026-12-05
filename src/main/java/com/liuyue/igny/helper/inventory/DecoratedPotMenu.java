@@ -19,9 +19,17 @@ public class DecoratedPotMenu extends AbstractContainerMenu {
 
         for (int i = 0; i < 27; i++) {
             if (i == DecoratedPotContainer.REAL_SLOT) {
+                //#if >= 26.4
+                //$$ this.addSlot(new Slot(pot, DecoratedPotContainer.REAL_SLOT, 8 + (i % 9) * 18, 18 + (i / 9) * 18, Slot.Section.CONTAINER));
+                //#else
                 this.addSlot(new Slot(pot, DecoratedPotContainer.REAL_SLOT, 8 + (i % 9) * 18, 18 + (i / 9) * 18));
+                //#endif
             } else {
+                //#if >= 26.4
+                //$$ this.addSlot(new Slot(pot, i, 8 + (i % 9) * 18, 18 + (i / 9) * 18, Slot.Section.CONTAINER) {
+                //#else
                 this.addSlot(new Slot(pot, i, 8 + (i % 9) * 18, 18 + (i / 9) * 18) {
+                //#endif
                     @Override
                     public boolean mayPlace(@NotNull ItemStack stack) {
                         return false;
@@ -37,11 +45,19 @@ public class DecoratedPotMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
+                //#if >= 26.4
+                //$$ this.addSlot(new Slot(playerInv, col + row * 9 + 9, 8 + col * 18, 84 + row * 18, Slot.Section.INVENTORY));
+                //#else
                 this.addSlot(new Slot(playerInv, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                //#endif
             }
         }
         for (int col = 0; col < 9; col++) {
+            //#if >= 26.4
+            //$$ this.addSlot(new Slot(playerInv, col, 8 + col * 18, 142, Slot.Section.HOTBAR));
+            //#else
             this.addSlot(new Slot(playerInv, col, 8 + col * 18, 142));
+            //#endif
         }
     }
 

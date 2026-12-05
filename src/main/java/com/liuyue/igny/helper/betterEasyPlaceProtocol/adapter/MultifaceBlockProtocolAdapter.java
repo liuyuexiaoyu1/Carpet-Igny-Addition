@@ -16,6 +16,8 @@ import java.util.List;
 public class MultifaceBlockProtocolAdapter implements MultiStageBlockProtocolStateAdapter, BlockProtocolStateAdapter {
     public static final MultifaceBlockProtocolAdapter INSTANCE = new MultifaceBlockProtocolAdapter();
 
+    private static final Direction[] DIRECTION_VALUES = Direction.values();
+
     public MultifaceBlockProtocolAdapter() {
     }
 
@@ -32,7 +34,7 @@ public class MultifaceBlockProtocolAdapter implements MultiStageBlockProtocolSta
         List<Integer> requireDirection = new ArrayList<>();
         ctx.data = requireDirection;
 
-        Direction[] directions = Direction.values();
+        Direction[] directions = DIRECTION_VALUES;
         for (int i = 0; i < directions.length; ++i) {
             Direction direction = directions[i];
             if (hasDirection(ctx.stateSchematic, direction) &&
@@ -60,7 +62,7 @@ public class MultifaceBlockProtocolAdapter implements MultiStageBlockProtocolSta
     @Override
     public @Nullable BlockState igny$fromProtocolValue(int extraProtocolValue, BlockState fromState, BlockPlaceContext context) {
         int index = extraProtocolValue & 0b0111;
-        Direction[] directions = Direction.values();
+        Direction[] directions = DIRECTION_VALUES;
         if (index >= directions.length) {
             return null;
         }

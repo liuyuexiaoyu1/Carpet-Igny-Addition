@@ -43,7 +43,11 @@ public class SetEntityLookTargetMixin {
             method = "method_47063" //#replace >= 26.1 ? method = "lambda$create$5"
             , at = @At(value = "HEAD"), cancellable = true)
     private static void create(BehaviorBuilder.Instance<?> instance, MemoryAccessor<?, ?> memoryAccessor, Predicate<?> predicate, float f, MemoryAccessor<?, ?>  memoryAccessor2, ServerLevel serverLevel, LivingEntity livingEntity, long l, CallbackInfoReturnable<Boolean> cir){
-        if (livingEntity instanceof Piglin && ((IEntity)livingEntity).carpet_Igny_Addition$getCrammingCount() >= IGNYSettings.OPTIMIZED_ENTITY_LIMIT.value()){
+        if (!(livingEntity instanceof Piglin)) {
+            return;
+        }
+        int cramming = ((IEntity)livingEntity).carpet_Igny_Addition$getCrammingCount();
+        if (cramming > 0 && cramming >= IGNYSettings.OPTIMIZED_ENTITY_LIMIT.value()){
             cir.setReturnValue(false);
         }
     }

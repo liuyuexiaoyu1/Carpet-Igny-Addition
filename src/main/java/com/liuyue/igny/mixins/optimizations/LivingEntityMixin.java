@@ -36,7 +36,11 @@ public class LivingEntityMixin {
     @Inject(method = "travel",at = @At(value = "HEAD"),cancellable = true)
     private void travel(Vec3 vec3, CallbackInfo ci){
         LivingEntity self = (LivingEntity) (Object) this;
-        if (((IEntity)self).carpet_Igny_Addition$getCrammingCount() >= IGNYSettings.OPTIMIZED_ENTITY_LIMIT.value()) {
+        int cramming = ((IEntity)self).carpet_Igny_Addition$getCrammingCount();
+        if (cramming <= 0) {
+            return;
+        }
+        if (cramming >= IGNYSettings.OPTIMIZED_ENTITY_LIMIT.value()) {
             ci.cancel();
         }
     }
@@ -44,7 +48,11 @@ public class LivingEntityMixin {
     @Inject(method = "pushEntities",at = @At(value = "HEAD"), cancellable = true)
     private void pushEntities(CallbackInfo ci){
         LivingEntity self = (LivingEntity) (Object) this;
-        if (((IEntity)self).carpet_Igny_Addition$getCrammingCount() >= IGNYSettings.OPTIMIZED_ENTITY_LIMIT.value()) {
+        int cramming = ((IEntity)self).carpet_Igny_Addition$getCrammingCount();
+        if (cramming <= 0) {
+            return;
+        }
+        if (cramming >= IGNYSettings.OPTIMIZED_ENTITY_LIMIT.value()) {
             ci.cancel();
         }
     }

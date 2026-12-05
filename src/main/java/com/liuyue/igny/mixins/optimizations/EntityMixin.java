@@ -24,7 +24,6 @@ package com.liuyue.igny.mixins.optimizations;
 
 import com.liuyue.igny.IGNYSettings;
 import com.liuyue.igny.utils.interfaces.optimizations.IEntity;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
@@ -54,6 +53,9 @@ public abstract class EntityMixin implements IEntity {
     @Unique
     private int carpet_Igny_Addition$crammingCount = 0;
 
+    @Unique
+    private String carpet_Igny_Addition$cachedTypeName;
+
     @Override
     public int carpet_Igny_Addition$getCrammingCount() {
         return this.carpet_Igny_Addition$crammingCount;
@@ -67,9 +69,16 @@ public abstract class EntityMixin implements IEntity {
     @Inject(method = "tick", at = @At("HEAD"))
     private void onTick(CallbackInfo ci) {
         if (this.level.isClientSide()) return;
-        ResourceLocation resourceLocation = EntityType.getKey(this.getType());
-        String entityTypeName = resourceLocation.toString();
-        if (IGNYSettings.OPTIMIZED_ENTITY_LIST.value().equals("#none") || !IGNYSettings.CRAMMING_ENTITIES.contains(entityTypeName)) {
+        if (IGNYSettings.OPTIMIZED_ENTITY_LIST.value().equals("#none") || IGNYSettings.CRAMMING_ENTITIES.isEmpty()) {
+            this.carpet_Igny_Addition$setCrammingCount(0);
+            return;
+        }
+        String entityTypeName = this.carpet_Igny_Addition$cachedTypeName;
+        if (entityTypeName == null) {
+            entityTypeName = EntityType.getKey(this.getType()).toString();
+            this.carpet_Igny_Addition$cachedTypeName = entityTypeName;
+        }
+        if (!IGNYSettings.CRAMMING_ENTITIES.contains(entityTypeName)) {
             this.carpet_Igny_Addition$setCrammingCount(0);
             return;
         }
@@ -80,7 +89,8 @@ public abstract class EntityMixin implements IEntity {
 
     @Inject(method = "move", at = @At(value = "HEAD"), cancellable = true)
     private void move(MoverType moverType, Vec3 vec3, CallbackInfo ci){
-        if (this.carpet_Igny_Addition$crammingCount >= IGNYSettings.OPTIMIZED_ENTITY_LIMIT.value() && moverType == MoverType.SELF){
+        if (moverType != MoverType.SELF) return;
+        if (this.carpet_Igny_Addition$crammingCount >= IGNYSettings.OPTIMIZED_ENTITY_LIMIT.value()){
             ci.cancel();
         }
     }

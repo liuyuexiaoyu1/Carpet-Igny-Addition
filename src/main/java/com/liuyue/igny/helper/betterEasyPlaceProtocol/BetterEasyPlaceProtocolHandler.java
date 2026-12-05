@@ -41,6 +41,8 @@ public class BetterEasyPlaceProtocolHandler {
 
     private static final Map<Class<? extends Block>, BlockProtocolStateAdapter> ADAPTERS = new HashMap<>();
 
+    private static final net.minecraft.world.item.DyeColor[] DYE_COLORS = net.minecraft.world.item.DyeColor.values();
+
     static {
         register(BannerBlock.class, new BannerBlockProtocolAdapter());
         register(BeaconBlock.class, new BeaconBlockProtocolAdapter());
@@ -171,22 +173,34 @@ public class BetterEasyPlaceProtocolHandler {
             if (baseState.getBlock() instanceof SculkShriekerBlock) {
                 baseState = baseState.setValue(SculkShriekerBlock.CAN_SUMMON, false);
             }
-            if ((additionValue & EasyPlaceExtraProtocolHelper.WATERLOGGED_BIT) != 0
-                    && baseState.hasProperty(BlockStateProperties.WATERLOGGED)
-                    && !IGNYSettings.EASY_PLACE_CAN_PLACE_WATERLOGGED_BLOCK.value().equals("false")
-                    && context.getPlayer() != null
-            ) {
-                ItemStack itemStack = context.getPlayer().getOffhandItem();
-                if (itemStack.is(Items.ICE)) {
-                    if (IGNYSettings.EASY_PLACE_CAN_PLACE_WATERLOGGED_BLOCK.value().equals("offhand") && !context.getPlayer().getAbilities().instabuild)
-                    {
-                        itemStack.shrink(1);
-                    }
-                    baseState = baseState.setValue(BlockStateProperties.WATERLOGGED, true);
-                }
-            }
+            baseState = applyWaterloggedPlacement(baseState, additionValue, context);
         }
         return baseState;
+    }
+
+    private static BlockState applyWaterloggedPlacement(BlockState baseState, int additionValue, BlockPlaceContext context) {
+        if ((additionValue & EasyPlaceExtraProtocolHelper.WATERLOGGED_BIT) == 0) {
+            return baseState;
+        }
+        if (!baseState.hasProperty(BlockStateProperties.WATERLOGGED)) {
+            return baseState;
+        }
+        String waterloggedMode = IGNYSettings.EASY_PLACE_CAN_PLACE_WATERLOGGED_BLOCK.value();
+        if (waterloggedMode.equals("false")) {
+            return baseState;
+        }
+        var player = context.getPlayer();
+        if (player == null) {
+            return baseState;
+        }
+        ItemStack itemStack = player.getOffhandItem();
+        if (!itemStack.is(Items.ICE)) {
+            return baseState;
+        }
+        if (waterloggedMode.equals("offhand") && !player.getAbilities().instabuild) {
+            itemStack.shrink(1);
+        }
+        return baseState.setValue(BlockStateProperties.WATERLOGGED, true);
     }
 
     public static @Nullable BlockState decodeAttachablePlacementState(Block standingBlock, Block wallBlock, BlockPlaceContext context) {
@@ -218,20 +232,7 @@ public class BetterEasyPlaceProtocolHandler {
                 baseState = baseState.setValue(SculkShriekerBlock.CAN_SUMMON, false);
             }
         }
-        if ((additionValue & EasyPlaceExtraProtocolHelper.WATERLOGGED_BIT) != 0
-                && baseState.hasProperty(BlockStateProperties.WATERLOGGED)
-                && !IGNYSettings.EASY_PLACE_CAN_PLACE_WATERLOGGED_BLOCK.value().equals("false")
-                && context.getPlayer() != null
-        ) {
-            ItemStack itemStack = context.getPlayer().getOffhandItem();
-            if (itemStack.is(Items.ICE)) {
-                if (IGNYSettings.EASY_PLACE_CAN_PLACE_WATERLOGGED_BLOCK.value().equals("offhand") && !context.getPlayer().getAbilities().instabuild) {
-                    itemStack.shrink(1);
-                }
-                baseState = baseState.setValue(BlockStateProperties.WATERLOGGED, true);
-            }
-        }
-        return baseState;
+        return applyWaterloggedPlacement(baseState, additionValue, context);
     }
 
     public static @Nullable ItemStack applyItemStackProtocolData(ItemStack stack, BlockPlaceContext context) {
@@ -283,7 +284,7 @@ public class BetterEasyPlaceProtocolHandler {
         if (!text.isEmpty()) {
             if (text.getBoolean("has_glowing_text")) bits |= glowingBit;
             String colorName = text.getString("color");
-            for (net.minecraft.world.item.DyeColor c : net.minecraft.world.item.DyeColor.values()) {
+            for (net.minecraft.world.item.DyeColor c : DYE_COLORS) {
                 if (c.getName().equals(colorName)) {
                     bits |= (c.ordinal() & 0b1111) << colorShift;
                     break;

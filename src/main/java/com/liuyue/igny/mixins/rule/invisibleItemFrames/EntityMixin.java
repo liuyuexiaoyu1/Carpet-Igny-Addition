@@ -13,7 +13,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Locale;
-import java.util.Optional;
 
 @Mixin(Entity.class)
 public class EntityMixin {
@@ -34,15 +33,13 @@ public class EntityMixin {
             switch (ruleValue.toLowerCase(Locale.ROOT)) {
                 case "false" -> {}
                 case "true" -> cir.setReturnValue(true);
-                default -> Optional.ofNullable(
-                        itemStack.get(DataComponents.CUSTOM_NAME) //#replace <= 1.20.6 ? itemStack.getDisplayName()
-                        )
-                        .map(Component::getString)
-                        .ifPresent(name -> {
-                            if (name.equalsIgnoreCase(ruleValue)) {
-                                cir.setReturnValue(true);
-                            }
-                        });
+                default -> {
+                    Component customName = itemStack.get(DataComponents.CUSTOM_NAME); //#replace <= 1.20.6 ? Component customName = itemStack.getDisplayName();
+
+                    if (customName != null && customName.getString().equalsIgnoreCase(ruleValue)) {
+                        cir.setReturnValue(true);
+                    }
+                }
             }
         }
     }

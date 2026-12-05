@@ -35,13 +35,14 @@ public class ProjectileMixin {
     ))
     private Vec3 igny$weirdVelocity(Vec3 instance, double dx, double dy, double dz, Operation<Vec3> original,
                                     @Local(argsOnly = true, ordinal = 1) float divergence) {
-        if (IGNYSettings.INSANE_BEHAVIORS.value().equals("off")) {
+        String mode = IGNYSettings.INSANE_BEHAVIORS.value();
+        if (mode.equals("off")) {
             return original.call(instance, dx, dy, dz);
         }
 
         ArrayList<Float> unitList = InsaneBehaviors.nextEvenlyDistributedPoint(3);
         Vec3 unitVelocity = new Vec3(unitList.get(0), unitList.get(2), unitList.get(1));
-        Vec3 velocity = switch (IGNYSettings.INSANE_BEHAVIORS.value()) {
+        Vec3 velocity = switch (mode) {
             case "sensible" -> mapUnitVelocityToTriangularDistribution(
                     unitVelocity,
                     1,
@@ -56,7 +57,7 @@ public class ProjectileMixin {
                     0.0, (double)0.0075F * (double)divergence,
                     0.0, (double)0.0075F * (double)divergence
             );
-            default -> throw new IllegalStateException("Unexpected insaneBehaviors value: " + IGNYSettings.INSANE_BEHAVIORS.value());
+            default -> throw new IllegalStateException("Unexpected insaneBehaviors value: " + mode);
         };
         return original.call(instance, velocity.x, velocity.y, velocity.z);
     }

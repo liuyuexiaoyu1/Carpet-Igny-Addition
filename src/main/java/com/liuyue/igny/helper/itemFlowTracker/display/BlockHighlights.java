@@ -106,11 +106,7 @@ public final class BlockHighlights {
         HighlightEntry fresh = new HighlightEntry();
         fresh.mark = mark;
 
-        if (other == null) {
-            highlight(fresh, level, anchor, mark);
-        } else {
-            wide(fresh, level, anchor, mate, mark);
-        }
+        create(fresh, level, anchor, mate, mark);
 
         DISPLAYS.put(dimension, anchor, fresh);
 
@@ -136,6 +132,14 @@ public final class BlockHighlights {
 
         if (previous != null && !previous.equals(anchor)) {
             remove(dimension, previous);
+        }
+    }
+
+    private static void create(HighlightEntry entry, ServerLevel level, BlockPos anchor, @Nullable BlockPos mate, TrackMark mark) {
+        if (mate == null) {
+            highlight(entry, level, anchor, mark);
+        } else {
+            wide(entry, level, anchor, mate, mark);
         }
     }
 

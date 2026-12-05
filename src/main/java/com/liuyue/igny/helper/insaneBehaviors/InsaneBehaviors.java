@@ -23,33 +23,43 @@ public class InsaneBehaviors {
     private static int resolution = 2;
 
     public static ArrayList<Float> nextEvenlyDistributedPoint(int dimensions) {
+        String increment = IGNYSettings.INSANE_BEHAVIORS_INCREMENT.value();
+        boolean freeze = increment.equals("freeze");
+        boolean normal = increment.equals("normal");
+        boolean skipVisited = IGNYSettings.INSANE_BEHAVIORS_SKIP_VISITED_POINTS.value();
+
         while (true) {
             int remainder = counter;
-            ArrayList<Float> list = new ArrayList<>();
+            ArrayList<Float> list = new ArrayList<>(dimensions);
 
             for (int i = 0; i < dimensions; i++) {
                 list.add((float) (remainder % resolution) / (resolution-1));
                 remainder = remainder / resolution;
             }
 
-            var visited = false;
+            boolean visited = false;
             float previousStepSize = 1 / ((float) (resolution - 1) / 2);
-            if (IGNYSettings.INSANE_BEHAVIORS_SKIP_VISITED_POINTS.value()
-                    && resolution != 2
-                    && list.stream().allMatch(i -> i % previousStepSize == 0)) {
+            if (skipVisited && resolution != 2) {
                 visited = true;
+
+                for (int i = 0; i < dimensions; i++) {
+                    if (list.get(i) % previousStepSize != 0) {
+                        visited = false;
+                        break;
+                    }
+                }
             }
 
-            if (!IGNYSettings.INSANE_BEHAVIORS_INCREMENT.value().equals("freeze")) {
+            if (!freeze) {
                 counter++;
                 if (counter >= Math.pow(resolution, dimensions)) {
-                    if (IGNYSettings.INSANE_BEHAVIORS_INCREMENT.value().equals("normal"))
+                    if (normal)
                         resolution = (resolution - 1) * 2 + 1;
                     counter = 0;
                 }
             }
 
-            if (visited && !IGNYSettings.INSANE_BEHAVIORS_INCREMENT.value().equals("freeze")) continue;
+            if (visited && !freeze) continue;
             return list;
         }
     }

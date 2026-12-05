@@ -27,8 +27,12 @@ public class ItemUtilsMixin {
     private static <T> void forEach(Iterable<?> instance, Consumer<? super T> consumer, Operation<Void> original, @Local(argsOnly = true) ItemEntity itemEntity)
     //#endif
     {
+        if (!IGNYSettings.itemStackCountChanged.get()) {
+            original.call(instance, consumer);
+            return;
+        }
         int customMax = CustomItemMaxStackSizeDataManager.INSTANCE.getCustomStackSize(itemEntity.getItem());
-        if (IGNYSettings.itemStackCountChanged.get() && customMax != -1) {
+        if (customMax != -1) {
             //?>= 26.1 ? List<?> contents = instance.toList();
             for (int i = 0; i < itemEntity.getItem().getCount(); i++) {
                 original.call(instance, consumer); //#replace >= 26.1 ? contents.forEach((Consumer) consumer);

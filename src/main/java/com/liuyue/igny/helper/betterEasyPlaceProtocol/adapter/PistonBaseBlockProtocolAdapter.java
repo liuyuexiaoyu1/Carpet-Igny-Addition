@@ -12,6 +12,8 @@ import org.jetbrains.annotations.Nullable;
 public class PistonBaseBlockProtocolAdapter implements BlockProtocolStateAdapter {
     public static final PistonBaseBlockProtocolAdapter INSTANCE = new PistonBaseBlockProtocolAdapter();
 
+    private static final Direction[] DIRECTIONS = Direction.values();
+
     public PistonBaseBlockProtocolAdapter() {
     }
 
@@ -32,7 +34,7 @@ public class PistonBaseBlockProtocolAdapter implements BlockProtocolStateAdapter
         if (facingIndex < 0) {
             facingIndex = 0;
         }
-        Direction facing = Direction.values()[facingIndex % 6];
+        Direction facing = DIRECTIONS[facingIndex % 6];
 
         if (isExtended) {
             BetterEasyPlaceProtocolHandler.setPlaceFlag(BetterEasyPlaceProtocolHandler.EASY_PLACE_PISTON_NO_UPDATE);

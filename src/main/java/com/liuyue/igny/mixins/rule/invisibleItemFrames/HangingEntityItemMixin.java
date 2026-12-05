@@ -21,8 +21,8 @@ public class HangingEntityItemMixin {
     @Inject(method = "useOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
     private void useOn(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir, @Local HangingEntity entity) {
         ItemStack stack = context.getItemInHand();
-        String ruleValue = IGNYSettings.INVISIBLE_ITEM_FRAMES.value();
-        if (!ruleValue.toLowerCase(Locale.ROOT).equals("false") && !ruleValue.toLowerCase(Locale.ROOT).equals("true")) {
+        String ruleValue = IGNYSettings.INVISIBLE_ITEM_FRAMES.value().toLowerCase(Locale.ROOT);
+        if (!ruleValue.equals("false") && !ruleValue.equals("true")) {
             if (entity instanceof ItemFrame && stack.has(DataComponents.CUSTOM_NAME)) //#replace < 1.20.5 ? if (entity instanceof ItemFrame && stack.hasCustomHoverName())
             {
                 entity.setCustomName(stack.getHoverName());

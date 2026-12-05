@@ -17,7 +17,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.SharedSuggestionProvider; //#replace >= 26.4 ? import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.TimeArgument;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -57,10 +57,10 @@ public class PlayerOperateCommand {
                                                                         Commands.argument("maxCycles", IntegerArgumentType.integer())
                                                                                 .executes(PlayerOperateCommand::startVaultTaskWithArg)
                                                                                 .then(
-                                                                                        Commands.argument("onlineDuration", TimeArgument.time())
+                                                                                        Commands.argument("onlineDuration", TimeArgument.time()) //#replace >= 26.4 ? Commands.argument("onlineDuration", TimeArgument.unboundedTime())
                                                                                                 .executes(PlayerOperateCommand::startVaultTaskWithArg)
                                                                                                 .then(
-                                                                                                        Commands.argument("waitingDuration", TimeArgument.time())
+                                                                                                        Commands.argument("waitingDuration", TimeArgument.time()) //#replace >= 26.4 ? Commands.argument("waitingDuration", TimeArgument.unboundedTime())
                                                                                                                 .executes(PlayerOperateCommand::startVaultTaskWithArg)
                                                                                                 )
                                                                                 )
@@ -329,7 +329,7 @@ public class PlayerOperateCommand {
             CommandContext<CommandSourceStack> context,
             SuggestionsBuilder builder) {
         CommandSourceStack source = context.getSource();
-        return SharedSuggestionProvider.suggest(
+        return SharedSuggestionProvider.suggest( //#replace >= 26.4 ? return SuggestionContext.suggest(
                 source.getServer().getPlayerList().getPlayers().stream()
                         .map(ServerPlayer::getName)
                         .map(Component::getString),

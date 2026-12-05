@@ -38,6 +38,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.Map;
+
 import net.minecraft.world.level.Level;
 
 //?<= 1.20.6 ? import net.minecraft.world.Container;
@@ -132,12 +134,18 @@ public abstract class AbstractFurnaceBlockEntityMixin extends BlockEntity implem
         AbstractFurnaceBlockEntityMixin self = (AbstractFurnaceBlockEntityMixin) (Object) blockEntity;
         self.logger = LoggerRegistry.getLogger("allFurnace");
         ItemStack itemStack = blockEntity.getItem(0);
+        boolean logging = com.liuyue.igny.logger.IGNYLoggers.allFurnace && self.logger.hasOnlineSubscribers();
+        if (!logging && !IGNYServerMod.LITHIUM) {
+            original.call(level, blockPos, blockState, blockEntity);
+            self.igny$checkSleep(blockState);
+            return;
+        }
         boolean hasRecipe = self.quickCheck.getRecipeFor(
                 new SingleRecipeInput(itemStack) //#replace <= 1.20.6 ? blockEntity
                 , level).isPresent();
-        if (IGNYLoggers.allFurnace && self.logger.hasOnlineSubscribers()) {
+        if (logging) {
             if (level instanceof ServerLevel) {
-                if (level != null && !level.isClientSide() && (level.getGameTime() + self.id) % 60 == 0) {
+                if ((level.getGameTime() + self.id) % 60 == 0) {
                     if (!itemStack.isEmpty() && !hasRecipe) {
                         self.sendHighlightToClient(level, blockPos, false);
                     }
@@ -171,17 +179,24 @@ public abstract class AbstractFurnaceBlockEntityMixin extends BlockEntity implem
             LevelChunk chunk = level.getChunkAt(pos);
             ChunkSource chunkSource = level.getChunkSource();
             if (chunkSource instanceof ServerChunkCache serverChunkCache) {
+                Map<String, String> subscribed = ((LoggerAccessor) this.logger).getSubscribedOnlinePlayers();
+                if (subscribed.isEmpty()) return;
                 serverChunkCache.chunkMap.getPlayers(chunk.getPos(), false)
                         .forEach(player -> {
                             String name = player.getGameProfile()
                                     .getName(); //#replace >= 1.21.10 ? .name();
-                            if (!((LoggerAccessor) this.logger).getSubscribedOnlinePlayers().containsKey(name)) return;
-                            String option = ((LoggerAccessor) this.logger).getSubscribedOnlinePlayers().get(name);
-                            if (!checkOptionIsInt(option)) return;
+                            String option = subscribed.get(name);
+                            if (option == null) return;
+                            int color;
+                            try {
+                                color = Integer.decode(option);
+                            } catch (NumberFormatException e) {
+                                return;
+                            }
                             //#if < 1.20.5
                             /*$$FriendlyByteBuf buf = PacketByteBufs.create();
                             buf.writeBlockPos(pos);
-                            buf.writeInt(Integer.decode(option));
+                            buf.writeInt(color);
                             buf.writeInt(70);
                             buf.writeBoolean(permanent);$$*/
                             //#endif
@@ -192,7 +207,7 @@ public abstract class AbstractFurnaceBlockEntityMixin extends BlockEntity implem
                                 ServerPlayNetworking.send(
                                         player,
                                         //#if >= 1.20.5
-                                        new HighlightPayload(pos, Integer.decode(option), 70, permanent)
+                                        new HighlightPayload(pos, color, 70, permanent)
                                         //#else
                                         /*$$IGNYServer.HIGHLIGHT_PACKET_ID,
                                         buf$$*/
@@ -213,34 +228,24 @@ public abstract class AbstractFurnaceBlockEntityMixin extends BlockEntity implem
             /*$$FriendlyByteBuf buf = PacketByteBufs.create();
             buf.writeBlockPos(pos);$$*/
             //#endif
-                level.players().stream()
-                        .filter(player -> player instanceof ServerPlayer)
-                        .forEach(player -> {
-                            if (ServerPlayNetworking.canSend((ServerPlayer) player,
-                                    RemoveHighlightPayload.TYPE //#replace < 1.20.5 ? IGNYServer.REMOVE_HIGHLIGHT_PACKET_ID
+            level.players().stream()
+                    .filter(player -> player instanceof ServerPlayer)
+                    .forEach(player -> {
+                        if (ServerPlayNetworking.canSend((ServerPlayer) player,
+                                RemoveHighlightPayload.TYPE //#replace < 1.20.5 ? IGNYServer.REMOVE_HIGHLIGHT_PACKET_ID
 
-                            )) {
-                                ServerPlayNetworking.send(
-                                        (ServerPlayer) player,
-                                        //#if >= 1.20.5
-                                        new RemoveHighlightPayload(pos)
-                                        //#else
-                                        /*$$IGNYServer.REMOVE_HIGHLIGHT_PACKET_ID,
-                                        buf$$*/
-                                        //#endif
-                                );
-                            }
-                        });
-        }
-    }
-
-    @Unique
-    private boolean checkOptionIsInt(String option) {
-        try {
-            Integer.decode(option);
-            return true;
-        } catch (NumberFormatException e) {
-            return false;
+                        )) {
+                            ServerPlayNetworking.send(
+                                    (ServerPlayer) player,
+                                    //#if >= 1.20.5
+                                    new RemoveHighlightPayload(pos)
+                                    //#else
+                                    /*$$IGNYServer.REMOVE_HIGHLIGHT_PACKET_ID,
+                                    buf$$*/
+                                    //#endif
+                            );
+                        }
+                    });
         }
     }
 }

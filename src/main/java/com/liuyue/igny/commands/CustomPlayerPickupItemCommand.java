@@ -13,7 +13,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.SharedSuggestionProvider; //#replace >= 26.4 ? import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
@@ -45,17 +45,25 @@ public class CustomPlayerPickupItemCommand {
                                 )
                                 .then(Commands.literal("mode")
                                         .then(Commands.argument("mode", StringArgumentType.string())
-                                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(Arrays.asList("disable", "whitelist", "blacklist"), builder))
+                                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(Arrays.asList("disable", "whitelist", "blacklist"), builder)) //#replace >= 26.4 ? .suggests((ctx, builder) -> SuggestionContext.suggest(Arrays.asList("disable", "whitelist", "blacklist"), builder))
                                                 .executes(CustomPlayerPickupItemCommand::executeMode)
                                         )
                                 )
                                 .then(Commands.literal("items")
                                         .then(Commands.literal("add")
+                                                //#if >= 26.4
+                                                //$$ .then(Commands.argument("item", ItemArgument.item())
+                                                //#else
                                                 .then(Commands.argument("item", ItemArgument.item(context))
+                                                //#endif
                                                         .executes(ctx -> executeItemsUpdate(ctx, "add")))
                                         )
                                         .then(Commands.literal("remove")
+                                                //#if >= 26.4
+                                                //$$ .then(Commands.argument("item", ItemArgument.item())
+                                                //#else
                                                 .then(Commands.argument("item", ItemArgument.item(context))
+                                                //#endif
                                                         .executes(ctx -> executeItemsUpdate(ctx, "remove")))
                                         )
                                         .then(Commands.literal("clear")
@@ -177,7 +185,9 @@ public class CustomPlayerPickupItemCommand {
     private static boolean checkPermission(CommandSourceStack source, String targetName) {
         CustomPickupDataManager.INSTANCE.setServer(source.getServer());
         if (
-            //#if >= 1.21.11
+            //#if >= 26.4
+            //$$ !source.permissions().hasPermission(new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS))
+            //#elseif >= 1.21.11
             //$$ !Commands.LEVEL_GAMEMASTERS.check(source.permissions())
             //#else
                 !source.hasPermission(2)
@@ -198,7 +208,9 @@ public class CustomPlayerPickupItemCommand {
         CommandSourceStack source = context.getSource();
         Collection<String> players;
         if (
-            //#if >= 1.21.11
+            //#if >= 26.4
+            //$$ source.permissions().hasPermission(new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS))
+            //#elseif >= 1.21.11
             //$$ Commands.LEVEL_GAMEMASTERS.check(source.permissions())
             //#else
                 source.hasPermission(2)
@@ -212,6 +224,6 @@ public class CustomPlayerPickupItemCommand {
         } else {
             players = Set.of();
         }
-        return SharedSuggestionProvider.suggest(players, builder);
+        return SharedSuggestionProvider.suggest(players, builder); //#replace >= 26.4 ? return SuggestionContext.suggest(players, builder);
     }
 }

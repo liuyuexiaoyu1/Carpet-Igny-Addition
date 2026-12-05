@@ -77,9 +77,12 @@ public final class PathTrails {
         for (TrackingWatch.TrailHop hop : hops) {
             List<Leg> markLegs = legs.computeIfAbsent(hop.mark(), ignored -> new ArrayList<>());
             Leg previous = markLegs.isEmpty() ? null : markLegs.getLast();
+            Vec3 hopTo = hop.to();
 
-            if (previous != null && previous.to.equals(hop.to())) {
-                if (previous.from == null || previous.from.equals(previous.to)) {
+            if (previous != null && previous.to.equals(hopTo)) {
+                Vec3 previousFrom = previous.from;
+
+                if (previousFrom == null || previousFrom.equals(previous.to)) {
                     previous.previous = hop.previous();
                     previous.from = hop.from();
                 }
@@ -90,7 +93,7 @@ public final class PathTrails {
             Leg leg = new Leg();
             leg.previous = hop.previous();
             leg.from = hop.from();
-            leg.to = hop.to();
+            leg.to = hopTo;
             markLegs.add(leg);
         }
 
@@ -128,11 +131,17 @@ public final class PathTrails {
 
             TrackMark mark = Nesting.inEntity(entity);
 
-            if (mark == null || mark.pathInterval() <= 0 || !Tracking.isLive(mark)) {
+            if (mark == null) {
                 continue;
             }
 
-            if (watch.trailLast != null && time % mark.pathInterval() != 0) {
+            int pathInterval = mark.pathInterval();
+
+            if (pathInterval <= 0 || !Tracking.isLive(mark)) {
+                continue;
+            }
+
+            if (watch.trailLast != null && time % pathInterval != 0) {
                 continue;
             }
 
@@ -187,14 +196,15 @@ public final class PathTrails {
                 }
 
                 marker.trimmed += marker.speed;
-                double span = marker.end.distanceTo(marker.start);
+                Vec3 start = marker.start;
+                double span = marker.end.distanceTo(start);
 
                 if (marker.trimmed >= span - MIN_SEGMENT) {
                     marker.display.remove();
                     continue;
                 }
 
-                marker.display.transform(Shapes.segment(marker.start, marker.end, marker.trimmed));
+                marker.display.transform(Shapes.segment(start, marker.end, marker.trimmed));
                 marker.display.sync();
                 kept.add(marker);
                 blocked = true;

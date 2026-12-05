@@ -358,8 +358,9 @@ public final class TrackingWatch {
         Vec3 best = null;
         long bestTime = Long.MIN_VALUE;
         double bestDistance = Double.MAX_VALUE;
+        ResourceKey<Level> dimension = level.dimension();
 
-        for (Map.Entry<BlockPos, Watch> entry : blocks(level.dimension()).entrySet()) {
+        for (Map.Entry<BlockPos, Watch> entry : blocks(dimension).entrySet()) {
             Watch watch = entry.getValue();
 
             if (watch.mark != mark) {
@@ -380,7 +381,7 @@ public final class TrackingWatch {
             }
         }
 
-        for (Map.Entry<Integer, Watch> entry : entities(level.dimension()).entrySet()) {
+        for (Map.Entry<Integer, Watch> entry : entities(dimension).entrySet()) {
             Watch watch = entry.getValue();
 
             if (watch.mark != mark) {
@@ -393,7 +394,8 @@ public final class TrackingWatch {
                 continue;
             }
 
-            double distance = entity.position().distanceToSqr(target);
+            Vec3 position = entity.position();
+            double distance = position.distanceToSqr(target);
 
             if (distance > CARRIER_RANGE_SQR) {
                 continue;
@@ -402,7 +404,7 @@ public final class TrackingWatch {
             if (watch.lastTouched > bestTime || (watch.lastTouched == bestTime && distance < bestDistance)) {
                 bestTime = watch.lastTouched;
                 bestDistance = distance;
-                best = entity.position();
+                best = position;
             }
         }
 

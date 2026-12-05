@@ -70,11 +70,19 @@ public abstract class BeaconBlockEntityMixin {
             return null;
         }
         if (!IGNYSettings.WIFI_BEACON.value()) return null;
-        int searchRadius = MAX_RADIUS + getBeaconRangeExpand();
-        int minX = pos.getX() - searchRadius;
-        int maxX = pos.getX() + searchRadius;
-        int minZ = pos.getZ() - searchRadius;
-        int maxZ = pos.getZ() + searchRadius;
+        int rangeExpand = getBeaconRangeExpand();
+        int searchRadius = MAX_RADIUS + rangeExpand;
+        int posX = pos.getX();
+        int posY = pos.getY();
+        int posZ = pos.getZ();
+        int minX = posX - searchRadius;
+        int maxX = posX + searchRadius;
+        int minZ = posZ - searchRadius;
+        int maxZ = posZ + searchRadius;
+        boolean worldHeight = isBeaconWorldHeight();
+        int worldMinY = worldHeight ? level.getMinBuildHeight() : 0;
+        int worldMaxY = worldHeight ? level.getMaxBuildHeight() : 0;
+        int worldRangeY = worldHeight ? 0 : level.getHeight();
 
         BeaconBlockEntity best = null;
         int bestLevel = 0;
@@ -95,17 +103,15 @@ public abstract class BeaconBlockEntityMixin {
                     if (acc.igny$getPrimaryPower() == null) continue;
 
                     int radius = 10 + beaconLevels * 10;
-                    int rangeExpand = getBeaconRangeExpand();
                     if (rangeExpand > 0) radius += rangeExpand;
 
-                    int dx = beaconPos.getX() - pos.getX();
-                    int dz = beaconPos.getZ() - pos.getZ();
+                    int dx = beaconPos.getX() - posX;
+                    int dz = beaconPos.getZ() - posZ;
                     if (Math.abs(dx) > radius || Math.abs(dz) > radius) continue;
                     int distSq = dx * dx + dz * dz;
-                    boolean worldHeight = isBeaconWorldHeight();
-                    int minY = worldHeight ? level.getMinBuildHeight() : beaconPos.getY() - radius;
-                    int maxY = worldHeight ? level.getMaxBuildHeight() : beaconPos.getY() + radius + level.getHeight();
-                    if (pos.getY() < minY || pos.getY() > maxY) continue;
+                    int minY = worldHeight ? worldMinY : beaconPos.getY() - radius;
+                    int maxY = worldHeight ? worldMaxY : beaconPos.getY() + radius + worldRangeY;
+                    if (posY < minY || posY > maxY) continue;
 
                     if (beaconLevels > bestLevel
                             || (beaconLevels == bestLevel && distSq < bestDistSq)) {
@@ -137,6 +143,7 @@ public abstract class BeaconBlockEntityMixin {
 
     @Unique
     private static boolean createsCycle(BlockPos candidatePos, BlockPos selfPos) {
+        if (PARENT_MAP.isEmpty()) return candidatePos.equals(selfPos);
         BlockPos cur = candidatePos.immutable();
         Set<BlockPos> visited = new HashSet<>();
         while (cur != null) {

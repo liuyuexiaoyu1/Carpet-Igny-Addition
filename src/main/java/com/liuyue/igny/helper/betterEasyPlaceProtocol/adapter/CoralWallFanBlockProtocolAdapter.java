@@ -11,6 +11,8 @@ import org.jetbrains.annotations.Nullable;
 public class CoralWallFanBlockProtocolAdapter implements BlockProtocolStateAdapter {
     public static final CoralWallFanBlockProtocolAdapter INSTANCE = new CoralWallFanBlockProtocolAdapter();
 
+    private static final Direction[] DIRECTIONS = Direction.values();
+
     public CoralWallFanBlockProtocolAdapter() {
     }
 
@@ -23,7 +25,7 @@ public class CoralWallFanBlockProtocolAdapter implements BlockProtocolStateAdapt
     public @Nullable BlockState igny$fromProtocolValue(int extraProtocolValue, BlockState fromState, BlockPlaceContext context) {
 
         int facingIndex = (extraProtocolValue & 0b0000_0011) + 2;
-        Direction facing = Direction.values()[facingIndex];
+        Direction facing = DIRECTIONS[facingIndex];
         return fromState.setValue(BaseCoralWallFanBlock.FACING, facing);
     }
 

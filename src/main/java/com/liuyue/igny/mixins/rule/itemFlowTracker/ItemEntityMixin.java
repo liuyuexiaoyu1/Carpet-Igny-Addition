@@ -64,10 +64,11 @@ public abstract class ItemEntityMixin implements TrackedEntity {
         }
 
         if (self.level() instanceof ServerLevel level) {
-            TrackMark inherited = TrackingWatch.takeBlockMark(level, BlockPos.containing(self.position()), self.position(), stack);
+            Vec3 position = self.position();
+            TrackMark inherited = TrackingWatch.takeBlockMark(level, BlockPos.containing(position), position, stack);
 
             if (inherited != null) {
-                TrackingWatch.watchEntity(self, self.position(), inherited);
+                TrackingWatch.watchEntity(self, position, inherited);
             }
         }
     }

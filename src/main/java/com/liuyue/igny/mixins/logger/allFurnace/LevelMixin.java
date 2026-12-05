@@ -34,13 +34,19 @@ public abstract class LevelMixin {
 
     @Inject(method = "removeBlockEntity", at = @At(value = "HEAD"))
     private void removeBlockEntity(BlockPos blockPos, CallbackInfo ci) {
+        if (!IGNYLoggers.allFurnace) {
+            return;
+        }
         Logger logger = LoggerRegistry.getLogger("allFurnace");
-        if (IGNYLoggers.allFurnace && logger.hasOnlineSubscribers() && this.getBlockEntity(blockPos) instanceof AbstractFurnaceBlockEntity) {
-            Level level = (Level) (Object) this;
-            if (level instanceof ServerLevel serverLevel) {
-                this.removeHighlightToClient(
-                        serverLevel, blockPos);
-            }
+        if (!logger.hasOnlineSubscribers()) {
+            return;
+        }
+        if (!(this.getBlockEntity(blockPos) instanceof AbstractFurnaceBlockEntity)) {
+            return;
+        }
+        Level level = (Level) (Object) this;
+        if (level instanceof ServerLevel serverLevel) {
+            this.removeHighlightToClient(serverLevel, blockPos);
         }
     }
     

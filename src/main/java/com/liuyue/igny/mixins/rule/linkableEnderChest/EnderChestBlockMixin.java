@@ -43,7 +43,6 @@ public class EnderChestBlockMixin extends Block {
         ((ViewingChest) instance).igny$setContextChest(chest);
         String name = be.components().get(DataComponents.CUSTOM_NAME).getString(); //#replace < 1.20.5 ? String name = Component.Serializer.fromJson(be.saveWithFullMetadata().getString("CustomName")).getString();
         PlayerEnderChestContainer container = LinkedContainerManager.isRuleEnabled() ? LinkedContainerManager.get(name) : chestContainer;
-        int size = container.getContainerSize();
         int rows = container.getContainerSize() / 9;
         MenuProvider provider = new SimpleMenuProvider((i, inventory, playerx) -> {
             switch (rows) {

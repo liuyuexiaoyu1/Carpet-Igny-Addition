@@ -24,10 +24,8 @@ public abstract class ServerPlayerGameModeMixin {
     private void useItemOn(ServerPlayer player, Level level, ItemStack stack, InteractionHand hand, BlockHitResult hitResult, CallbackInfoReturnable<InteractionResult> cir) {
         if (IGNYSettings.PRIORITIZE_FLYING_USE_ITEM.value() && level != null && !level.getBlockState(hitResult.getBlockPos()).isAir()) {
             if (player.isFallFlying() || player.isAutoSpinAttack()) {
-                ItemStack mainHandStack = player.getMainHandItem();
-                ItemStack offHandStack = player.getOffhandItem();
                 ItemStack itemStack = player.getItemInHand(hand);
-                if (hand == InteractionHand.MAIN_HAND && mainHandStack.isEmpty() && !offHandStack.isEmpty()) {
+                if (hand == InteractionHand.MAIN_HAND && player.getMainHandItem().isEmpty() && !player.getOffhandItem().isEmpty()) {
                     cir.setReturnValue(InteractionResult.PASS);
                     return;
                 }

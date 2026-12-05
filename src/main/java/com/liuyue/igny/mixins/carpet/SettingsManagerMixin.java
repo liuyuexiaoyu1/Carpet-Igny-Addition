@@ -45,8 +45,9 @@ public abstract class SettingsManagerMixin {
     )
     private void addOperationInfoAfterCurrentValue(CommandSourceStack source, CarpetRule<?> rule, CallbackInfoReturnable<Integer> cir) {
         if (rule != null) {
+            String ruleName = rule.name();
             if (IGNYSettings.SHOW_RULE_SOURCE.value()) {
-                String id = getModIdByRuleName(rule.settingsManager().identifier(), rule.name());
+                String id = getModIdByRuleName(rule.settingsManager().identifier(), ruleName);
                 String name = FabricLoader.getInstance()
                         .getModContainer(id)
                         .map(ModContainer::getMetadata)
@@ -57,7 +58,7 @@ public abstract class SettingsManagerMixin {
                 );
             }
             if (IGNYSettings.SHOW_RULE_CHANGE_HISTORY.value()) {
-                List<RuleChangeDataManager.RuleChangeRecord> history = RuleChangeDataManager.INSTANCE.getLastChange(rule.name());
+                List<RuleChangeDataManager.RuleChangeRecord> history = RuleChangeDataManager.INSTANCE.getLastChange(ruleName);
                 if (!history.isEmpty()) {
                     for (RuleChangeDataManager.RuleChangeRecord lastChange : history) {
                         if (lastChange.isValid()) {
@@ -87,13 +88,14 @@ public abstract class SettingsManagerMixin {
 
     @Unique
     private static void igny$recordRuleSource(CarpetRule<?> rule, String modId) {
+        String ruleName = rule.name();
         List<String> rules = IGNYSettings.MOD_RULE_TREE.computeIfAbsent(modId, k -> new ArrayList<>());
         synchronized (rules) {
-            if (!rules.contains(rule.name())) {
-                rules.add(rule.name());
+            if (!rules.contains(ruleName)) {
+                rules.add(ruleName);
             }
         }
-        IGNYSettings.RULE_SOURCE.put(rule.settingsManager().identifier() + ":" + rule.name(), modId);
+        IGNYSettings.RULE_SOURCE.put(rule.settingsManager().identifier() + ":" + ruleName, modId);
     }
 
     @Unique

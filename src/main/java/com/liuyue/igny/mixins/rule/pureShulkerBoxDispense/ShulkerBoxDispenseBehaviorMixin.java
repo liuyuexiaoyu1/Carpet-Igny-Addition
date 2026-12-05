@@ -7,6 +7,18 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents; //?>= 1.20.5
+//#if >= 26.4
+/*$$import net.minecraft.core.dispenser.PlaceBlockDispenseBehavior;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.DirectionalPlaceContext;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;$$*/
+//#else
 import net.minecraft.core.dispenser.ShulkerBoxDispenseBehavior;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
@@ -17,8 +29,9 @@ import net.minecraft.world.item.context.DirectionalPlaceContext;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+//#endif
 
-@Mixin(value = ShulkerBoxDispenseBehavior.class, priority = 999)
+@Mixin(value = ShulkerBoxDispenseBehavior.class, priority = 999) //#replace >= 26.4 ? @Mixin(value = PlaceBlockDispenseBehavior.class, priority = 999)
 public abstract class ShulkerBoxDispenseBehaviorMixin {
     @WrapOperation(
             method = "execute",

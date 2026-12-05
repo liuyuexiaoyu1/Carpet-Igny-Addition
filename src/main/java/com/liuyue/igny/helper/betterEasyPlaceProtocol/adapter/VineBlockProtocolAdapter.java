@@ -58,12 +58,13 @@ public class VineBlockProtocolAdapter implements MultiStageBlockProtocolStateAda
     public int igny$toProtocolValueLoop(LoopContext ctx) {
         @SuppressWarnings("unchecked")
         List<Integer> requireDirection = (List<Integer>) ctx.data;
+        int loopIndex = ctx.loopIndex;
 
-        if (ctx.loopIndex >= requireDirection.size()) {
+        if (loopIndex >= requireDirection.size()) {
             return 0b0111;
         }
 
-        return requireDirection.get(ctx.loopIndex) & 0b0111;
+        return requireDirection.get(loopIndex) & 0b0111;
     }
 
     private static @Nullable BlockState withDirection(BlockState state, BlockGetter world, BlockPos pos, Direction direction) {

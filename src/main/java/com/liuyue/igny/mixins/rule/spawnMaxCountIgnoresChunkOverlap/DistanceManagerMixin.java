@@ -24,8 +24,8 @@ public class DistanceManagerMixin {
     private void getNaturalSpawnChunkCount(CallbackInfoReturnable<Integer> cir) {
         if (this.playersPerChunk.isEmpty()) return;
         if (IGNYSettings.SPAWN_MAX_COUNT_IGNORES_CHUNK_OVERLAP.value() && CarpetServer.minecraft_server != null) {
+            DistanceManager self = (DistanceManager) (Object) this;
             for (ServerLevel level : CarpetServer.minecraft_server.getAllLevels()) {
-                DistanceManager self = (DistanceManager) (Object) this;
                 if (((ServerChunkCacheAccessor) ((ServerLevelAccessor) level).getChunkSource()).getDistanceManager().equals(self)) {
                     cir.setReturnValue(level.getPlayers(player -> true).size() * 289);
                 }

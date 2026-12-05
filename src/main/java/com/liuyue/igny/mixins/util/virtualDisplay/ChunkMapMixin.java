@@ -88,8 +88,9 @@ public abstract class ChunkMapMixin implements VirtualSenders {
         }
 
         List<ServerPlayer> players = this.level.players();
-        boolean rosterChanged = players.size() != this.igny$knownPlayerCount;
-        this.igny$knownPlayerCount = players.size();
+        int playerCount = players.size();
+        boolean rosterChanged = playerCount != this.igny$knownPlayerCount;
+        this.igny$knownPlayerCount = playerCount;
 
         for (Map.Entry<Entity, ChunkMap.TrackedEntity> entry : this.igny$virtualTracked.entrySet()) {
             Entity entity = entry.getKey();

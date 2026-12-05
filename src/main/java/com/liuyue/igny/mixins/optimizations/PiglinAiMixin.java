@@ -24,7 +24,6 @@ package com.liuyue.igny.mixins.optimizations;
 
 import com.liuyue.igny.IGNYSettings;
 import com.liuyue.igny.utils.interfaces.optimizations.IEntity;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.piglin.Piglin;
@@ -40,15 +39,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class PiglinAiMixin {
     @Inject(method = "wantsToPickup",at=@At(value = "HEAD"),cancellable = true)
     private static void wantsToPickup(Piglin piglin, ItemStack itemStack, CallbackInfoReturnable<Boolean> cir){
-        ResourceLocation resourceLocation = EntityType.getKey(piglin.getType());
-        String entityTypeName = resourceLocation.toString();
-        if (IGNYSettings.CRAMMING_ENTITIES.contains(entityTypeName)) {
-            if (itemStack.getItem() == Items.GOLD_INGOT) {
-                return;
-            }
-            if (((IEntity) piglin).carpet_Igny_Addition$getCrammingCount() >= IGNYSettings.OPTIMIZED_ENTITY_LIMIT.value()) {
-                cir.setReturnValue(false);
-            }
+        if (IGNYSettings.CRAMMING_ENTITIES.isEmpty()) {
+            return;
+        }
+        if (((IEntity) piglin).carpet_Igny_Addition$getCrammingCount() < IGNYSettings.OPTIMIZED_ENTITY_LIMIT.value()) {
+            return;
+        }
+        if (itemStack.getItem() == Items.GOLD_INGOT) {
+            return;
+        }
+        if (IGNYSettings.CRAMMING_ENTITIES.contains(EntityType.getKey(piglin.getType()).toString())) {
+            cir.setReturnValue(false);
         }
     }
 

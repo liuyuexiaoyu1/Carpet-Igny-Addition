@@ -46,12 +46,10 @@ public class MinecraftMixin {
         ItemStack itemStack = original.call(instance, levelReader, pos, state);
         if (IGNYSettings.COPY_BLOCK_STATE.value()) {
             LocalPlayer player = Minecraft.getInstance().player;
-            if (player != null && this.hitResult != null && this.hitResult.getType() != HitResult.Type.MISS) {
-                if (this.hitResult.getType() == HitResult.Type.BLOCK) {
-                    BlockPos blockPos = ((BlockHitResult) this.hitResult).getBlockPos();
-                    if (player.isShiftKeyDown() && Screen.hasControlDown()) {
-                        setBlockStateData(itemStack, player.level().getBlockState(blockPos));
-                    }
+            if (player != null && this.hitResult != null && this.hitResult.getType() == HitResult.Type.BLOCK) {
+                BlockPos blockPos = ((BlockHitResult) this.hitResult).getBlockPos();
+                if (player.isShiftKeyDown() && Screen.hasControlDown()) {
+                    setBlockStateData(itemStack, player.level().getBlockState(blockPos));
                 }
             }
         }

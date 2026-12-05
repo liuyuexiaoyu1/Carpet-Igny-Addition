@@ -116,7 +116,8 @@ public abstract class DispenserBlockMixin {
     private static boolean hasStack(DispenserBlockEntity dispenser, ItemStack target) {
         int countNeeded = target.getCount();
         int found = 0;
-        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+        int containerSize = dispenser.getContainerSize();
+        for (int i = 0; i < containerSize; i++) {
             ItemStack invStack = dispenser.getItem(i);
             if (ItemStack.isSameItemSameComponents(invStack, target)) {
                 found += invStack.getCount();
@@ -129,7 +130,8 @@ public abstract class DispenserBlockMixin {
     @Unique
     private static void consumeItem(DispenserBlockEntity dispenser, net.minecraft.world.item.Item item, int count) {
         int remaining = count;
-        for (int i = 0; i < dispenser.getContainerSize() && remaining > 0; i++) {
+        int containerSize = dispenser.getContainerSize();
+        for (int i = 0; i < containerSize && remaining > 0; i++) {
             ItemStack stack = dispenser.getItem(i);
             if (!stack.isEmpty() && stack.is(item)) {
                 int toRemove = Math.min(stack.getCount(), remaining);

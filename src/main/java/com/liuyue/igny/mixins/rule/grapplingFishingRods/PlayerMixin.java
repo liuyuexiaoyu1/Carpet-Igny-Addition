@@ -54,14 +54,19 @@ public abstract class PlayerMixin extends LivingEntity implements GrappleFallGua
             return;
         }
         if (!IGNYSettings.GRAPPLING_FISHING_RODS.value()) {
-            this.igny$grappleImpulseActive = false;
-            this.igny$grappleImpactPos = null;
-            this.igny$grappleGraceTime = 0;
+            igny$clearGrappleImpulse();
             return;
         }
         if (this.igny$grappleGraceTime > 0) {
             this.igny$grappleGraceTime--;
         }
+    }
+
+    @Unique
+    private void igny$clearGrappleImpulse() {
+        this.igny$grappleImpulseActive = false;
+        this.igny$grappleImpactPos = null;
+        this.igny$grappleGraceTime = 0;
     }
 
     @Inject(method = "tick", at = @At("HEAD"))
@@ -87,16 +92,12 @@ public abstract class PlayerMixin extends LivingEntity implements GrappleFallGua
 
         double startY = igny$grappleImpactPos.y;
         if (startY < self.getY()) {
-            igny$grappleImpulseActive = false;
-            igny$grappleImpactPos = null;
-            igny$grappleGraceTime = 0;
+            igny$clearGrappleImpulse();
             cir.setReturnValue(false);
             return;
         }
         float reduced = Math.min((float) fallDistance, (float)(startY - self.getY()));
-        igny$grappleImpulseActive = false;
-        igny$grappleImpactPos = null;
-        igny$grappleGraceTime = 0;
+        igny$clearGrappleImpulse();
 
         cir.setReturnValue(super.causeFallDamage(reduced, multiplier, source));
     }

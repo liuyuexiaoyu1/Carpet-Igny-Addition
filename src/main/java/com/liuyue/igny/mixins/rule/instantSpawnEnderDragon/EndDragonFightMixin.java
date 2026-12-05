@@ -9,6 +9,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.block.state.pattern.BlockPattern;
 //#if >= 26.1
@@ -91,7 +92,8 @@ public abstract class EndDragonFightMixin {
                     for(int j = 0; j < this.exitPortalPattern.getHeight(); ++j) {
                         for(int k = 0; k < this.exitPortalPattern.getDepth(); ++k) {
                             BlockInWorld blockInWorld = blockPatternMatch.getBlock(i, j, k);
-                            if (blockInWorld.getState().is(Blocks.BEDROCK) || blockInWorld.getState().is(Blocks.END_PORTAL)) {
+                            BlockState patternState = blockInWorld.getState();
+                            if (patternState.is(Blocks.BEDROCK) || patternState.is(Blocks.END_PORTAL)) {
                                 this.level.setBlockAndUpdate(blockInWorld.getPos(), Blocks.END_STONE.defaultBlockState());
                             }
                         }
@@ -109,14 +111,15 @@ public abstract class EndDragonFightMixin {
                 }
             }
             this.respawnCrystals = new ArrayList<>();
-            if (!RuleUtil.getCarpetRulesValue("carpet-ams-addition", "preventEndSpikeRespawn").equals("true")) {
+            Object preventRule = RuleUtil.getCarpetRulesValue("carpet-ams-addition", "preventEndSpikeRespawn");
+            if (!preventRule.equals("true")) {
                 List<SpikeFeature.EndSpike> spikes = SpikeFeature.getSpikesForLevel(this.level); //#replace >= 26.1 ? List<EndSpikeFeature.EndSpike> spikes = EndSpikeFeature.getSpikesForLevel(this.level);
-                if (RuleUtil.getCarpetRulesValue("carpet-ams-addition", "preventEndSpikeRespawn").equals("keepEndCrystal")) {
+                if (preventRule.equals("keepEndCrystal")) {
                     for (SpikeFeature.EndSpike spike : spikes) { //#replace >= 26.1 ? for (EndSpikeFeature.EndSpike spike : spikes) {
                         EndCrystal crystal = getEndCrystal(spike);
                         this.level.addFreshEntity(crystal);
                     }
-                } else if (RuleUtil.getCarpetRulesValue("carpet-ams-addition", "preventEndSpikeRespawn").equals("false")) {
+                } else if (preventRule.equals("false")) {
                     RandomSource random = RandomSource.create();
                     for (SpikeFeature.EndSpike spike : spikes) { //#replace >= 26.1 ? for (EndSpikeFeature.EndSpike spike : spikes) {
                         for (BlockPos pos : BlockPos.betweenClosed(
@@ -125,6 +128,8 @@ public abstract class EndDragonFightMixin {
                         )) {
                             this.level.removeBlock(pos, false);
                         }
+                        int centerX = spike.getCenterX();
+                        int centerZ = spike.getCenterZ();
                         //#if >= 26.3
                         //$$ EndSpikeFeature feature = new EndSpikeFeature(ImmutableList.of(spike), true, Optional.of(new BlockPos(0, 128, 0)));
                         //#elseif >= 26.1
@@ -141,7 +146,7 @@ public abstract class EndDragonFightMixin {
                                 this.level,
                                 this.level.getChunkSource().getGenerator(),
                                 random,
-                                new BlockPos(spike.getCenterX(), 45, spike.getCenterZ())
+                                new BlockPos(centerX, 45, centerZ)
                         );
                     }
                 }

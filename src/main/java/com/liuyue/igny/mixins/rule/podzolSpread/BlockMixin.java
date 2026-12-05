@@ -16,24 +16,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class BlockMixin {
     @Inject(method = "randomTick", at = @At("HEAD"))
     private void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource, CallbackInfo ci) {
-        if (IGNYSettings.PODZOL_SPREAD.value() && blockState.is(Blocks.PODZOL)) {
-            if (serverLevel.getMaxLocalRawBrightness(blockPos.above()) < 9) {
+        if (blockState.is(Blocks.PODZOL) && IGNYSettings.PODZOL_SPREAD.value()) {
+            BlockPos abovePos = blockPos.above();
+            int brightness = serverLevel.getMaxLocalRawBrightness(abovePos);
+            if (brightness < 9) {
                 serverLevel.setBlockAndUpdate(blockPos, Blocks.DIRT.defaultBlockState());
                 return;
             }
-            if (serverLevel.getMaxLocalRawBrightness(blockPos.above()) >= 9) {
-                for (int i = 0; i < 4; i++) {
-                    BlockPos targetPos = blockPos.offset(
-                            randomSource.nextInt(3) - 1,
-                            randomSource.nextInt(5) - 3,
-                            randomSource.nextInt(3) - 1
-                    );
+            for (int i = 0; i < 4; i++) {
+                BlockPos targetPos = blockPos.offset(
+                        randomSource.nextInt(3) - 1,
+                        randomSource.nextInt(5) - 3,
+                        randomSource.nextInt(3) - 1
+                );
 
-                    BlockState targetState = serverLevel.getBlockState(targetPos);
+                BlockState targetState = serverLevel.getBlockState(targetPos);
 
-                    if (targetState.is(Blocks.DIRT) && serverLevel.getBlockState(targetPos.above()).getFluidState().isEmpty()) {
-                        serverLevel.setBlockAndUpdate(targetPos, Blocks.PODZOL.defaultBlockState());
-                    }
+                if (targetState.is(Blocks.DIRT) && serverLevel.getBlockState(targetPos.above()).getFluidState().isEmpty()) {
+                    serverLevel.setBlockAndUpdate(targetPos, Blocks.PODZOL.defaultBlockState());
                 }
             }
         }

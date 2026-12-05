@@ -36,8 +36,9 @@ public abstract class PistonStructureResolverMixin {
     )
     private boolean wrapIsPushable(BlockState state, Level level, BlockPos pos, Direction dir1, boolean allowDestroy, Direction dir2, Operation<Boolean> original) {
         boolean result = original.call(state, level, pos, dir1, allowDestroy, dir2);
-        if (!IGNYLoggers.piston ) return result;
-        if (PistonResolveContext.isRecording() && !result && FIRST_FAILED.get() == null) {
+        if (!IGNYLoggers.piston) return result;
+        if (result) return result;
+        if (PistonResolveContext.isRecording() && FIRST_FAILED.get() == null) {
             FIRST_FAILED.set(pos);
         }
         return result;
@@ -45,16 +46,15 @@ public abstract class PistonStructureResolverMixin {
 
     @Inject(method = "resolve", at = @At("RETURN"))
     private void onReturn(CallbackInfoReturnable<Boolean> cir) {
-        if (!IGNYLoggers.piston ) return;
-        if (PistonResolveContext.isRecording()) {
-            if (!cir.getReturnValueZ() && PistonResolveContext.getFailureReason() == null) {
-                BlockPos failed = FIRST_FAILED.get();
-                if (failed != null) {
-                    PistonResolveContext.setFailureReason(new PistonResolveContext.FailureReason(PistonResolveContext.FailureType.UNPUSHABLE_BLOCK, failed));
-                }
+        if (!IGNYLoggers.piston) return;
+        if (!PistonResolveContext.isRecording()) return;
+        if (!cir.getReturnValueZ() && PistonResolveContext.getFailureReason() == null) {
+            BlockPos failed = FIRST_FAILED.get();
+            if (failed != null) {
+                PistonResolveContext.setFailureReason(new PistonResolveContext.FailureReason(PistonResolveContext.FailureType.UNPUSHABLE_BLOCK, failed));
             }
-            FIRST_FAILED.remove();
         }
+        FIRST_FAILED.remove();
     }
 
     @Inject(
@@ -64,8 +64,9 @@ public abstract class PistonStructureResolverMixin {
             )
     )
     private void wrapFirstSizeCheck(BlockPos blockPos, Direction direction, CallbackInfoReturnable<Boolean> cir) {
-        if (!IGNYLoggers.piston ) return;
-        if (PistonResolveContext.isRecording() && !cir.getReturnValueZ() && this.toPush.size() >= CarpetSettings.pushLimit) {
+        if (!IGNYLoggers.piston) return;
+        if (cir.getReturnValueZ()) return;
+        if (PistonResolveContext.isRecording() && this.toPush.size() >= CarpetSettings.pushLimit) {
             PistonResolveContext.setFailureReason(
                     new PistonResolveContext.FailureReason(
                             PistonResolveContext.FailureType.TOO_MANY_BLOCKS

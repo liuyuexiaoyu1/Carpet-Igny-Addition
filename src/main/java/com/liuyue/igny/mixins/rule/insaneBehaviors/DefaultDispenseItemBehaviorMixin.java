@@ -16,7 +16,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior; //#replace >= 26.4 ? import net.minecraft.core.dispenser.DropItemDispenseBehavior;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -28,7 +28,7 @@ import java.util.ArrayList;
 
 import static com.liuyue.igny.helper.insaneBehaviors.InsaneBehaviors.*;
 
-@Mixin(DefaultDispenseItemBehavior.class)
+@Mixin(DefaultDispenseItemBehavior.class) //#replace >= 26.4 ? @Mixin(DropItemDispenseBehavior.class)
 public class DefaultDispenseItemBehaviorMixin {
 
 	@WrapOperation(method = "spawnItem", at = @At(
@@ -41,7 +41,8 @@ public class DefaultDispenseItemBehaviorMixin {
 			Operation<ItemEntity> original,
 			Level _level, ItemStack _itemStack, int i, Direction direction, Position _position
 	) {
-		if (IGNYSettings.INSANE_BEHAVIORS.value().equals("off")) {
+		String mode = IGNYSettings.INSANE_BEHAVIORS.value();
+		if (mode.equals("off")) {
 			original.call(itemEntity, d, e, f);
 			return;
 		}
@@ -56,7 +57,7 @@ public class DefaultDispenseItemBehaviorMixin {
 				? 0.1 * (1-unitVelocity.z) + 0.2
 				: 0.1 * unitVelocity.z + 0.2;
 
-		Vec3 velocity = switch (IGNYSettings.INSANE_BEHAVIORS.value()) {
+		Vec3 velocity = switch (mode) {
 			case "sensible" -> mapUnitVelocityToTriangularDistribution(
 					unitVelocity,
 					1,
@@ -71,7 +72,7 @@ public class DefaultDispenseItemBehaviorMixin {
 					0.2,                                0.0075 * (double) i,
 					gz * (double) direction.getStepZ(), 0.0075 * (double) i
 			);
-			default -> throw new IllegalStateException("Unexpected insaneBehaviors value: " + IGNYSettings.INSANE_BEHAVIORS.value());
+			default -> throw new IllegalStateException("Unexpected insaneBehaviors value: " + mode);
 		};
 		original.call(itemEntity, velocity.x, velocity.y, velocity.z);
 	}

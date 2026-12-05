@@ -36,11 +36,11 @@ public class PrerequisiteRuleValidator {
 
     @SafeVarargs
     public static <V, T> ValueValidator<V> createValidatorWithBreak(RuleAccessor<T> rule, T... breakValues) {
-        Set<T> allowedValues = new HashSet<>(Arrays.asList(breakValues));
+        Set<T> breakSet = new HashSet<>(Arrays.asList(breakValues));
         return new ValueValidator<>() {
             @Override
             public boolean validate(V newValue) {
-                return !allowedValues.contains(rule.value());
+                return !breakSet.contains(rule.value());
             }
 
             @Override

@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 public class AbstractCommandBlockEditScreenMixin {
     @ModifyConstant(method = "init", constant = @Constant(intValue = 32500))
     private int init(int value) {
-        return IGNYSettings.COMMAND_BLOCK_CHARACTER_LIMIT.value() == 32500 ? value : IGNYSettings.COMMAND_BLOCK_CHARACTER_LIMIT.value();
+        int limit = IGNYSettings.COMMAND_BLOCK_CHARACTER_LIMIT.value();
+        return limit == 32500 ? value : limit;
     }
 }

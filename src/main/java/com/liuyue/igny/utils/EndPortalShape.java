@@ -43,12 +43,13 @@ public class EndPortalShape {
         if (currentSideLength < 3) {
             return Optional.empty();
         }
+        boolean allowRectangular = IGNYSettings.ALLOW_RECTANGULAR_END_PORTAL.value();
+        Direction oppositeFacing = facing.getOpposite();
         for (int depth = 3; depth <= maxEndPortalSize; depth++) {
-            if (!IGNYSettings.ALLOW_RECTANGULAR_END_PORTAL.value() && depth != currentSideLength) {
+            if (!allowRectangular && depth != currentSideLength) {
                 continue;
             }
             BlockPos oppositeStart = eyePosition.relative(leftFacing, minOffset).relative(facing, depth + 1);
-            Direction oppositeFacing = facing.getOpposite();
             if (validateSide(level, oppositeStart, leftFacing, currentSideLength, oppositeFacing)) {
                 Direction rightFacing = leftFacing.getOpposite();
                 BlockPos leftSideStart = eyePosition.relative(leftFacing, minOffset - 1).relative(facing, 1);

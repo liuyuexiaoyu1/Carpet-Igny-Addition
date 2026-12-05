@@ -26,14 +26,15 @@ public class SettingsManagerMixin {
     )
     private static void parseSettingsClass(Class<?> settingsClass, CallbackInfo ci, @Local(name = "parsed") CarpetRule<?> rule) {
         ClassUtil.getModIdFromClass(settingsClass, modId -> {
+                    String ruleName = rule.name();
                     List<String> rules = IGNYSettings.MOD_RULE_TREE.computeIfAbsent(modId, k -> new ArrayList<>());
                     synchronized (rules) {
-                        if (!rules.contains(rule.name())) {
-                            rules.add(rule.name());
+                        if (!rules.contains(ruleName)) {
+                            rules.add(ruleName);
                         }
                     }
-                    IGNYSettings.RULE_SOURCE.put(rule.settingsManager().identifier() + ":" + rule.name(), modId);
-                    TranslationOwnership.recordRule(rule.name(), modId);
+                    IGNYSettings.RULE_SOURCE.put(rule.settingsManager().identifier() + ":" + ruleName, modId);
+                    TranslationOwnership.recordRule(ruleName, modId);
                 }
         );
     }

@@ -105,6 +105,7 @@ public abstract class TitleScreenMixin extends Screen {
         for (Renderable renderable : ((ScreenAccessor) this).getRenderalbe()) {
             if (renderable instanceof AbstractWidget widget && originalPos.containsKey(widget)) {
                 Vector2d orig = originalPos.get(widget);
+                if (orig == null) continue;
                 widget.setX((int) Math.round(orig.x));
                 widget.setY((int) Math.round(orig.y));
             }
@@ -115,6 +116,12 @@ public abstract class TitleScreenMixin extends Screen {
             this.surrenderButton = null;
         }
     }
+
+    @Unique private static final double MAX_SPEED = 16.0;
+    @Unique private static final double PUSH_RADIUS = 35.0;
+    @Unique private static final double PUSH_STRENGTH = 16.0;
+    @Unique private static final double IDLE_DISTANCE_SCALE = 15000.0;
+    @Unique private static final int IDLE_TICKS_THRESHOLD = 100;
 
     @Inject(method = "render", at = @At("HEAD")) //#replace >= 26.1 ? @Inject(method = "extractRenderState", at = @At("HEAD"))
     //#if >= 26.1
@@ -141,31 +148,32 @@ public abstract class TitleScreenMixin extends Screen {
             String key = getTranslationKey(widget);
             if (!("menu.singleplayer".equals(key) || "menu.multiplayer".equals(key))) continue;
 
-            if (!currentPos.containsKey(widget)) continue;
             Vector2d pos = currentPos.get(widget);
+            if (pos == null) continue;
             Vector2d vel = velocity.get(widget);
 
-            double rL = pos.x, rT = pos.y, rR = pos.x + widget.getWidth(), rB = pos.y + widget.getHeight();
-            double closestX = Math.max(rL, Math.min(mouseX, rR));
-            double closestY = Math.max(rT, Math.min(mouseY, rB));
+            double width = widget.getWidth();
+            double height = widget.getHeight();
+            double closestX = Math.max(pos.x, Math.min(mouseX, pos.x + width));
+            double closestY = Math.max(pos.y, Math.min(mouseY, pos.y + height));
             double dxToRect = mouseX - closestX;
             double dyToRect = mouseY - closestY;
-            double distance = Math.sqrt(dxToRect * dxToRect + dyToRect * dyToRect);
-
-            double centerX = pos.x + (widget.getWidth() / 2.0);
-            double centerY = pos.y + (widget.getHeight() / 2.0);
-            double dirX = mouseX - centerX;
-            double dirY = mouseY - centerY;
-            double dirDist = Math.sqrt(dirX * dirX + dirY * dirY);
+            double distanceSq = dxToRect * dxToRect + dyToRect * dyToRect;
 
             Vector2d acc = new Vector2d(0, 0);
-            double difficulty = 1.0 / (1.0 + Math.pow(totalFleeDistance / 15000.0, 2)) + 0.15;
+            double difficulty = 1.0 / (1.0 + Math.pow(totalFleeDistance / IDLE_DISTANCE_SCALE, 2)) + 0.15;
+            double radius = PUSH_RADIUS;
+            if (distanceSq < radius * radius) {
+                double distance = Math.sqrt(distanceSq);
+                double centerX = pos.x + (width / 2.0);
+                double centerY = pos.y + (height / 2.0);
+                double dirX = mouseX - centerX;
+                double dirY = mouseY - centerY;
+                double dirDist = Math.sqrt(dirX * dirX + dirY * dirY);
 
-            double radius = 35.0;
-            if (distance < radius) {
                 double safeDirDist = Math.max(dirDist, 1.0);
                 double falloff = 1.0 - (distance / radius);
-                double strength = 16.0 * difficulty;
+                double strength = PUSH_STRENGTH * difficulty;
 
                 acc.x = -(dirX / safeDirDist) * strength * falloff;
                 acc.y = -(dirY / safeDirDist) * strength * falloff;
@@ -176,10 +184,11 @@ public abstract class TitleScreenMixin extends Screen {
                 }
             }
 
-            if (idleTicks > 100) {
+            if (idleTicks > IDLE_TICKS_THRESHOLD) {
                 Vector2d orig = originalPos.get(widget);
                 double distToOrig = pos.distance(orig);
-                if (distance < radius + 20.0) {
+                double fleeRadius = radius + 20.0;
+                if (distanceSq < fleeRadius * fleeRadius) {
                     idleTicks = 0;
                 } else if (distToOrig > 0.1) {
                     if (distToOrig < 0.5 && vel.length() < 0.1) {
@@ -195,16 +204,16 @@ public abstract class TitleScreenMixin extends Screen {
             vel.x = vel.x * 0.78 + acc.x;
             vel.y = vel.y * 0.78 + acc.y;
 
-            double maxSpeed = 16.0;
+            double maxSpeed = MAX_SPEED;
             if (vel.length() > maxSpeed) vel.normalize().mul(maxSpeed);
 
             pos.x += vel.x;
             pos.y += vel.y;
 
-            if (pos.x < -widget.getWidth()) pos.x = this.width;
-            else if (pos.x > this.width) pos.x = -widget.getWidth();
-            if (pos.y < -widget.getHeight()) pos.y = this.height;
-            else if (pos.y > this.height) pos.y = -widget.getHeight();
+            if (pos.x < -width) pos.x = this.width;
+            else if (pos.x > this.width) pos.x = -width;
+            if (pos.y < -height) pos.y = this.height;
+            else if (pos.y > this.height) pos.y = -height;
 
             widget.setX((int) Math.round(pos.x));
             widget.setY((int) Math.round(pos.y));

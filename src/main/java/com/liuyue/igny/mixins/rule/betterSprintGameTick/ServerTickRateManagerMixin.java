@@ -42,7 +42,7 @@ public class ServerTickRateManagerMixin {
 
     @Inject(method = "requestGameToSprint", at = @At(value = "RETURN"))
     private void requestGameToSprint(int sprintTime, CallbackInfoReturnable<Boolean> cir) {
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+        for (ServerPlayer player : this.server.getPlayerList().getPlayers()) {
             IGNYSettings.sprintWhitelistPlayers.add(player.getUUID());
         }
     }

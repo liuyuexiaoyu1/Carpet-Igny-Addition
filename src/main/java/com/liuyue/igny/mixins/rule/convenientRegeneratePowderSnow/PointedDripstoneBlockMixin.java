@@ -48,11 +48,12 @@ public class PointedDripstoneBlockMixin {
     private static void spawnDripParticle(Level level, BlockPos pos, BlockState state, Fluid fluid, Operation<Void> original, @Local(argsOnly = true) PointedDripstoneBlock.FluidInfo optional) //?else
     //#endcase
     {
-        if (IGNYSettings.CONVENIENT_REGENERATE_POWDER_SNOW.value() && optional.sourceState().is(Blocks.POWDER_SNOW)) {
+        BlockState sourceState = optional.sourceState();
+        if (IGNYSettings.CONVENIENT_REGENERATE_POWDER_SNOW.value() && sourceState.is(Blocks.POWDER_SNOW)) {
             //#case
-            //? >= 26.4 ? original.call(instance, level, pos, optional.sourceState(), pos2, fluid);
-            //? >= 1.21.11 ? original.call(level, pos, optional.sourceState(), fluid, pos2);
-            original.call(level, pos, optional.sourceState(), fluid); //?else
+            //? >= 26.4 ? original.call(instance, level, pos, sourceState, pos2, fluid);
+            //? >= 1.21.11 ? original.call(level, pos, sourceState, fluid, pos2);
+            original.call(level, pos, sourceState, fluid); //?else
             //#endcase
             return;
         }

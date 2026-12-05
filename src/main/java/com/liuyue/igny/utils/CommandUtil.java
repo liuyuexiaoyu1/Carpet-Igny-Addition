@@ -16,7 +16,13 @@ public class CommandUtil {
         if (source == null) return false;
 
         if (!(targetPlayer instanceof EntityPlayerMPFake)) {
-            return source.hasPermission(2); //#replace >= 1.21.11 ? return Commands.LEVEL_GAMEMASTERS.check(source.permissions());
+            //#if >= 26.4
+            //$$ return source.permissions().hasPermission(new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS));
+            //#elseif >= 1.21.11
+            //$$ return Commands.LEVEL_GAMEMASTERS.check(source.permissions());
+            //#else
+            return source.hasPermission(2);
+            //#endif
         }
 
         return IGNYSettings.COMMAND_PLAYER_ENDER_CHEST_DROP.value().canExecute(source);
@@ -51,15 +57,24 @@ public class CommandUtil {
     }
 
     public static boolean hasPermissionLevel(Player source, int level) {
-        //#if >= 1.21.11
-        /*$$return switch (level) {
-            case 0 -> Commands.LEVEL_ALL.check(source.permissions());
-            case 1 -> Commands.LEVEL_MODERATORS.check(source.permissions());
-            case 2 -> Commands.LEVEL_GAMEMASTERS.check(source.permissions());
-            case 3 -> Commands.LEVEL_ADMINS.check(source.permissions());
-            case 4 -> Commands.LEVEL_OWNERS.check(source.permissions());
-            default -> false;
-        };$$*/
+        //#if >= 26.4
+        //$$ return switch (level) {
+        //$$     case 0 -> source.permissions().hasPermission(new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.ALL));
+        //$$     case 1 -> source.permissions().hasPermission(new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.MODERATORS));
+        //$$     case 2 -> source.permissions().hasPermission(new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS));
+        //$$     case 3 -> source.permissions().hasPermission(new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.ADMINS));
+        //$$     case 4 -> source.permissions().hasPermission(new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.OWNERS));
+        //$$     default -> false;
+        //$$ };
+        //#elseif >= 1.21.11
+        //$$ return switch (level) {
+        //$$     case 0 -> Commands.LEVEL_ALL.check(source.permissions());
+        //$$     case 1 -> Commands.LEVEL_MODERATORS.check(source.permissions());
+        //$$     case 2 -> Commands.LEVEL_GAMEMASTERS.check(source.permissions());
+        //$$     case 3 -> Commands.LEVEL_ADMINS.check(source.permissions());
+        //$$     case 4 -> Commands.LEVEL_OWNERS.check(source.permissions());
+        //$$     default -> false;
+        //$$ };
         //#else
         return source.hasPermissions(level);
         //#endif
@@ -67,6 +82,12 @@ public class CommandUtil {
 
     public static boolean canDropEnderChest(CommandSourceStack source) {
         if (source == null) return false;
-        return source.hasPermission(2); //#replace >= 1.21.11 ? return Commands.LEVEL_GAMEMASTERS.check(source.permissions());
+        //#if >= 26.4
+        //$$ return source.permissions().hasPermission(new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS));
+        //#elseif >= 1.21.11
+        //$$ return Commands.LEVEL_GAMEMASTERS.check(source.permissions());
+        //#else
+        return source.hasPermission(2);
+        //#endif
     }
 }

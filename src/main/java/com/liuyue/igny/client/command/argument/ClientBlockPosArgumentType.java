@@ -30,7 +30,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.SharedSuggestionProvider; //#replace >= 26.4 ? import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.arguments.coordinates.WorldCoordinate;
 import net.minecraft.core.BlockPos;
@@ -66,11 +66,11 @@ public class ClientBlockPosArgumentType implements ArgumentType<BlockPos> {
                 return new BlockPos(x, y, z);
             } else {
                 reader.setCursor(i);
-                throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader);
+                throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader); //#replace >= 26.4 ? throw net.minecraft.commands.arguments.coordinates.WorldCoordinates.ERROR_NOT_COMPLETE_3D.createWithContext(reader);
             }
         } else {
             reader.setCursor(i);
-            throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader);
+            throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader); //#replace >= 26.4 ? throw net.minecraft.commands.arguments.coordinates.WorldCoordinates.ERROR_NOT_COMPLETE_3D.createWithContext(reader);
         }
     }
 
@@ -83,11 +83,11 @@ public class ClientBlockPosArgumentType implements ArgumentType<BlockPos> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        if (context.getSource() instanceof SharedSuggestionProvider) {
+        if (context.getSource() instanceof SharedSuggestionProvider) { //#replace >= 26.4 ? if (context.getSource() instanceof SuggestionContext) {
             String string = builder.getRemaining();
-            Collection<SharedSuggestionProvider.TextCoordinates> collection;
-            collection = ((SharedSuggestionProvider) context.getSource()).getRelevantCoordinates();
-            return SharedSuggestionProvider.suggestCoordinates(string, collection, builder, Commands.createValidator(this::parse));
+            Collection<SharedSuggestionProvider.TextCoordinates> collection; //#replace >= 26.4 ? Collection<SuggestionContext.TextCoordinates> collection;
+            collection = ((SharedSuggestionProvider) context.getSource()).getRelevantCoordinates(); //#replace >= 26.4 ? collection = ((SuggestionContext) context.getSource()).relevantCoordinates();
+            return SharedSuggestionProvider.suggestCoordinates(string, collection, builder, Commands.createValidator(this::parse)); //#replace >= 26.4 ? return SuggestionContext.suggestCoordinates(string, collection, builder, Commands.createValidator(this::parse));
         } else {
             return Suggestions.empty();
         }

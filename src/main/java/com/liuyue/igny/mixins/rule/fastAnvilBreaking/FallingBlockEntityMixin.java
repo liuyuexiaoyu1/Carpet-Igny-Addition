@@ -31,17 +31,21 @@ public class FallingBlockEntityMixin {
             Level level = self.level();
             if (level.isClientSide()) return;
             BlockPos endPos = new BlockPos(blockPos.getX(), level.getMaxBuildHeight(), blockPos.getZ());
-            List<FallingBlockEntity> fallingEntities = self.level().getEntitiesOfClass(
+            List<FallingBlockEntity> fallingEntities = level.getEntitiesOfClass(
                     FallingBlockEntity.class,
                     new AABB(blockPos.getCenter(), endPos.getCenter()) //#replace >= 26.2 ? new AABB(Vec3.atCenterOf(blockPos), Vec3.atCenterOf(endPos))
             );
             for (FallingBlockEntity entity : fallingEntities) {
-                if (entity.getBlockState().is(BlockTags.ANVIL)) {
-                    entity.spawnAtLocation(entity.getBlockState().getBlock()); //#replace >= 1.21.2 ? entity.spawnAtLocation((ServerLevel) level, entity.getBlockState().getBlock());
+                BlockState entityState = entity.getBlockState();
+                if (entityState.is(BlockTags.ANVIL)) {
+                    entity.spawnAtLocation(entityState.getBlock()); //#replace >= 1.21.2 ? entity.spawnAtLocation((ServerLevel) level, entityState.getBlock());
                     entity.discard();
                 }
             }
-            for (int y = 1; blockPos.getY() + y <= level.getMaxBuildHeight(); y++) {
+            int maxY = level.getMaxBuildHeight();
+            int baseY = blockPos.getY();
+
+            for (int y = 1; baseY + y <= maxY; y++) {
                 BlockPos checkPos = blockPos.above(y);
                 boolean foundSomething = false;
                 BlockState upperState = level.getBlockState(checkPos);

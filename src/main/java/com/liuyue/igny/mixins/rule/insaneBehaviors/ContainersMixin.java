@@ -36,7 +36,8 @@ public class ContainersMixin {
             target = "Lnet/minecraft/world/entity/item/ItemEntity;setDeltaMovement(DDD)V"
     ))
     private static void setDeltaMovement(ItemEntity itemEntity, double d, double e, double f, Operation<Void> original, Level level, double originX, double originY, double originZ, ItemStack itemStack) {
-        if (IGNYSettings.INSANE_BEHAVIORS.value().equals("off") || IGNYSettings.INSANE_BEHAVIORS_CART_YEETING_EXCEPTION.value().equals("disableContainerContents")) {
+        String mode = IGNYSettings.INSANE_BEHAVIORS.value();
+        if (mode.equals("off") || IGNYSettings.INSANE_BEHAVIORS_CART_YEETING_EXCEPTION.value().equals("disableContainerContents")) {
             original.call(itemEntity, d, e, f);
             return;
         }
@@ -53,7 +54,7 @@ public class ContainersMixin {
         itemEntity.setPos(j, k, l);
         Vec3 unitVelocity = new Vec3(unitList.get(0), unitList.get(1), unitList.get(2));
 
-        Vec3 velocity = switch (IGNYSettings.INSANE_BEHAVIORS.value()) {
+        Vec3 velocity = switch (mode) {
             case "sensible" -> mapUnitVelocityToTriangularDistribution(
                     unitVelocity,
                     1,
@@ -68,7 +69,7 @@ public class ContainersMixin {
                     0.2, 0.05f,
                     0.0, 0.05f
             );
-            default -> throw new IllegalStateException("Unexpected insaneBehaviors value: " + IGNYSettings.INSANE_BEHAVIORS.value());
+            default -> throw new IllegalStateException("Unexpected insaneBehaviors value: " + mode);
         };
         original.call(itemEntity, velocity.x, velocity.y, velocity.z);
     }

@@ -194,7 +194,16 @@ public class VaultTask implements ITask {
         currentCycle = 0;
         TaskManager.unregister(this);
         INSTANCE_CACHE.remove(playerName);
-        if (INSTANCE_CACHE.values().stream().allMatch(VaultTask::isStopped)) {
+        boolean anyRunning = false;
+
+        for (VaultTask task : INSTANCE_CACHE.values()) {
+            if (!task.isStopped()) {
+                anyRunning = true;
+                break;
+            }
+        }
+
+        if (!anyRunning) {
             IGNYSettings.fakePlayerSpawnMemoryLeakFix.set(false);
         }
     }

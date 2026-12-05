@@ -186,6 +186,7 @@ this.addOffersFromTradeSet(serverLevel, tempOffers, tradesKey);$$*/
         int newTradesCount = 2;
         int totalOffers = offers.size();
         int startIndex = Math.max(0, totalOffers - newTradesCount);
+        int listingCount = listings.length;
 
         for (int i = startIndex; i < totalOffers; i++) {
             MerchantOffer offer = offers.get(i);
@@ -203,7 +204,7 @@ this.addOffersFromTradeSet(serverLevel, tempOffers, tradesKey);$$*/
                     break;
                 }
 
-                net.minecraft.world.entity.npc.VillagerTrades.ItemListing randomListing = listings[this.random.nextInt(listings.length)];
+                net.minecraft.world.entity.npc.VillagerTrades.ItemListing randomListing = listings[this.random.nextInt(listingCount)];
                 MerchantOffer replacementOffer = randomListing.getOffer(villager, this.random); //#replace >= 1.21.11 ? MerchantOffer replacementOffer = randomListing.getOffer((ServerLevel) level(), villager, this.random);
 
                 if (replacementOffer != null) {
@@ -248,7 +249,7 @@ this.addOffersFromTradeSet(serverLevel, tempOffers, tradesKey);$$*/
         boolean foundHistory = false;
         boolean allowed = true;
 
-        for (int i = 0; i < this.enchantmentHistory.size(); i++) {
+        for (int i = 0, historySize = this.enchantmentHistory.size(); i < historySize; i++) {
             //#if >= 1.21.5
             /*$$CompoundTag historyNode = this.enchantmentHistory.getCompoundOrEmpty(i);
             if (idStr.equals(historyNode.getString("id").orElse("")))$$*/

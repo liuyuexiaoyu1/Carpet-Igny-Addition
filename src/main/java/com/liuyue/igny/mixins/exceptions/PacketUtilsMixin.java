@@ -51,8 +51,8 @@ public class PacketUtilsMixin {
             original.call(packet, listener); //#replace >= 1.21.9 ? original.call(instance, listener, packet);
         } catch (RuntimeException e) {
             IAEUpdateSuppressException iae;
-            if (e instanceof IAEUpdateSuppressException) {
-                iae = (IAEUpdateSuppressException) e;
+            if (e instanceof IAEUpdateSuppressException suppressException) {
+                iae = suppressException;
             } else if (e instanceof ReportedException crashException && crashException.getCause() instanceof IAEUpdateSuppressException exception) {
                 iae = exception;
             } else {
