@@ -29,17 +29,34 @@ import com.liuyue.igny.IGNYServer;$$*/
 
 @Mixin(value = AbstractContainerScreen.class, priority = 999)
 public abstract class AbstractContainerScreenMixin {
+    //#if < 26.4
     @Shadow @Nullable protected Slot hoveredSlot;
+    //#endif
 
     @Shadow
     @Final
     protected AbstractContainerMenu menu;
+
+    //#if >= 26.4
+    //$$ @Shadow protected abstract net.minecraft.client.gui.components.inventory.SlotWidget getHoveredSlot();
+    //#endif
 
     @Inject(method = "mouseClicked", at = @At(value = "HEAD"))
     private void onClick(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) //#replace >= 1.21.9 ? private void onClick(MouseButtonEvent event, boolean isDoubleClick, CallbackInfoReturnable<Boolean> cir)
     {
         if (!LinkedContainerManager.isRuleEnabled()) return;
 
+        //#if >= 26.4
+        /*$$net.minecraft.client.gui.components.inventory.SlotWidget hovered = this.getHoveredSlot();
+        if (this.menu.getCarried().isEmpty() && event.button() == 1 && hovered != null) {
+            if (!ClientPlayNetworking.canSend(SyncLinkedEnderChestPayload.TYPE)) return;
+            ItemStack stack = hovered.slot().getItem();
+            if (stack.is(Items.ENDER_CHEST)) {
+                String customName = stack.has(DataComponents.CUSTOM_NAME) ? stack.getHoverName().getString() : "";
+                syncEnderChest(customName);
+            }
+        }$$*/
+        //#else
         if (this.menu.getCarried().isEmpty() && button == 1 && this.hoveredSlot != null) //#replace >= 1.21.9 ? if (this.menu.getCarried().isEmpty() && event.button() == 1 && this.hoveredSlot != null)
         {
             if (!ClientPlayNetworking.canSend(SyncLinkedEnderChestPayload.TYPE)) return; //#replace < 1.20.5 ? if (!ClientPlayNetworking.canSend(IGNYServer.SYNC_LINKED_ENDER_CHEST_PACKET_ID)) return;
@@ -50,6 +67,7 @@ public abstract class AbstractContainerScreenMixin {
                 syncEnderChest(customName);
             }
         }
+        //#endif
     }
 
     @Unique

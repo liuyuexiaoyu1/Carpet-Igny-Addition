@@ -11,6 +11,17 @@ import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(EffectCommands.class)
 public class EffectCommandsMixin {
+    //#if >= 26.4
+    /*$$@WrapMethod(method = "register")
+    private static void integer(CommandDispatcher<CommandSourceStack> dispatcher, Operation<Void> original) {
+        try {
+            IGNYSettings.effectCommandRegistering.set(true);
+            original.call(dispatcher);
+        } finally {
+            IGNYSettings.effectCommandRegistering.set(false);
+        }
+    }$$*/
+    //#else
     @WrapMethod(method = "register")
     private static void integer(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context, Operation<Void> original) {
         try {
@@ -20,4 +31,5 @@ public class EffectCommandsMixin {
             IGNYSettings.effectCommandRegistering.set(false);
         }
     }
+    //#endif
 }

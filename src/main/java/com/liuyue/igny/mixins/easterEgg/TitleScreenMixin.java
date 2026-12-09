@@ -124,7 +124,9 @@ public abstract class TitleScreenMixin extends Screen {
     @Unique private static final int IDLE_TICKS_THRESHOLD = 100;
 
     @Inject(method = "render", at = @At("HEAD")) //#replace >= 26.1 ? @Inject(method = "extractRenderState", at = @At("HEAD"))
-    //#if >= 26.1
+    //#if >= 26.4
+    //$$ private void applyPhysics(GuiGraphicsExtractor graphics, CallbackInfo ci)
+    //#elseif >= 26.1
     //$$ private void applyPhysics(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci)
     //#elseif > 1.19.4
     private void applyPhysics(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci)
@@ -133,6 +135,13 @@ public abstract class TitleScreenMixin extends Screen {
     //#endif
     {
         if (!isAprilFoolsActive || !EasterEggDataManager.INSTANCE.isAprilFoolsActive()) return;
+
+        //#if >= 26.4
+        /*$$ net.minecraft.client.MouseHandler mouseHandler = net.minecraft.client.Minecraft.getInstance().mouseHandler;
+        com.mojang.blaze3d.platform.Window window = net.minecraft.client.Minecraft.getInstance().getWindow();
+        double mouseX = mouseHandler.getScaledXPos(window);
+        double mouseY = mouseHandler.getScaledYPos(window);$$*/
+        //#endif
 
         if (Math.abs(mouseX - lastMouseX) < 0.01 && Math.abs(mouseY - lastMouseY) < 0.01) {
             idleTicks++;
