@@ -33,7 +33,7 @@ public class PointedDripstoneBlockMixin {
             return Blocks.CALCITE.defaultBlockState();
         }
         return original.call(instance);
-    }$$8/
+    }$$*/
     //#elseif >= 26.1
     /*$$@Inject(method = "maybeTransferFluid", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z"))
     private static void maybeTransferFluid(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, float f, CallbackInfo ci, @Local(name = "fluidInfo") Optional<PointedDripstoneBlock.FluidInfo> optional, @Local(name = "fluid") Fluid fluid, @Local(name = "stalactiteTipPos") BlockPos blockPos2){
