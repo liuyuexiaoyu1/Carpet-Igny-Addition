@@ -74,7 +74,7 @@ public abstract class TitleScreenMixin extends Screen {
                 .bounds(this.width - 80 - 4, this.height - 32, 80, 20)
                 .build();
 
-        this.surrenderButton.visible = false; //#replace >= 26.4 ? this.surrenderButton.setVisible(true);
+        this.surrenderButton.visible = false; //#replace >= 26.4 ? this.surrenderButton.setVisible(false);
         this.addRenderableWidget(this.surrenderButton);
     }
 

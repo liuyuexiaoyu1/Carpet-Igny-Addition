@@ -31,10 +31,10 @@ import java.util.Map;
 public abstract class LevelMixin {
 
     @Unique
-    private final Map<BlockPos, Integer> igny$restoreTimers = new HashMap<>();
+    private Map<BlockPos, Integer> igny$restoreTimers;
 
     @Unique
-    private final Map<BlockPos, BlockState[]> igny$neighborSnapshots = new HashMap<>();
+    private Map<BlockPos, BlockState[]> igny$neighborSnapshots;
 
     @Unique
     private boolean igny$initialized = false;
@@ -46,6 +46,11 @@ public abstract class LevelMixin {
     private void onTick(CallbackInfo ci) {
         Level level = (Level) (Object) this;
         if (level.isClientSide()) return;
+
+        if (igny$restoreTimers == null) {
+            igny$restoreTimers = new HashMap<>();
+            igny$neighborSnapshots = new HashMap<>();
+        }
 
         if (!igny$initialized) {
             String currentDim = level.dimension().location().toString();
