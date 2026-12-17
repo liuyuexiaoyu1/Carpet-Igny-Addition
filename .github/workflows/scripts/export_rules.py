@@ -64,7 +64,7 @@ def default_value(value):
 def render(name, value, chain, constants):
     kind, literal, options = default_value(value)
     categories = [constants["IGNY"]]
-    strict = "true"
+    strict = True
     for method, args in calls(chain):
         if method == "addCategories":
             categories.extend(constants[key.strip()] for key in args.split(","))
@@ -76,7 +76,7 @@ def render(name, value, chain, constants):
         elif method in ("setCommand", "setClient") and not args:
             categories.append(method[3:].lower())
         elif method == "setLenient" and not args:
-            strict = "false"
+            strict = False
         elif method not in ("addListener", "addValidator"):
             raise ValueError(f"unsupported builder method {method}")
 
@@ -85,7 +85,7 @@ def render(name, value, chain, constants):
 
     # The database defaults to true but misreads explicit strict = true.
     attrs = [f"categories = {array(categories)}"]
-    if strict == "false":
+    if not strict or not options:
         attrs.append("strict = false")
     if options:
         attrs.append(f"options = {array(options)}")
@@ -120,7 +120,7 @@ def convert(source, constants, settings_path="IGNYSettings.java"):
               "public class IGNYSettings {\n" + "\n".join(fields.values()) + "}\n")
     if re.findall(r'public static \w+ (\w+) =', output) != list(fields):
         raise ValueError("exported rule IDs differ from source")
-    return output
+    return output, fields.keys()
 
 
 def find_unique_file(root, pattern):
@@ -137,20 +137,22 @@ def main(destination, source_root=Path("src")):
     language = find_unique_file(source_root, "lang/en_us.json")
     constants = dict(re.findall(r'String\s+(\w+)\s*=\s*"(\w+)"',
                                 strip_comments(category.read_text("utf8"))))
-    output = convert(settings.read_text("utf8"), constants, settings)
+    output, names = convert(settings.read_text("utf8"), constants, settings)
     # V2Parser replaces the rule ID with display text if a .name key is present.
     translations = json.loads(language.read_bytes())
+    pattern = re.compile(r"carpet\.rule\.(\w+)\.(desc|additional|extra\..+)")
     entries = {key: value for key, value in translations.items()
-               if re.fullmatch(r"carpet\.rule\.\w+\.(desc|additional|extra\..+)", key)}
-    for name in re.findall(r'public static \w+ (\w+) =', output):
-        if not entries.get(f"carpet.rule.{name}.desc"):
+               if (match := pattern.fullmatch(key)) and match[1] in names}
+    for name in names:
+        desc = entries.get(f"carpet.rule.{name}.desc")
+        if not isinstance(desc, str) or not desc.strip():
             raise ValueError(f"{language}: missing description for {name}")
     lang = (json.dumps(entries, ensure_ascii=False, indent=2) + "\n").encode()
     for path, data in [(OUTPUT_SETTINGS, output.encode()), (OUTPUT_LANG, lang)]:
         target = destination / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
-    print(f"Exported {output.count('@Rule(')} rules")
+    print(f"Exported {len(names)} rules")
 
 
 if __name__ == "__main__":
