@@ -4,9 +4,9 @@ import re
 import sys
 from pathlib import Path
 
-JAVA = Path("src/main/java/com/liuyue/igny")
-SETTINGS = JAVA / "IGNYSettings.java"
-LANG = Path("src/main/resources/assets/carpet-igny-addition/lang/en_us.json")
+# Keep the paths expected by the database independent of the source layout.
+OUTPUT_SETTINGS = Path("src/main/java/com/liuyue/igny/IGNYSettings.java")
+OUTPUT_LANG = Path("src/main/resources/assets/carpet-igny-addition/lang/en_us.json")
 STRING = r'"(?:\\.|[^"\\])*"'
 ENUM_OPTIONS = {
     "CommandPermissionLevel": ["true", "false", "ops", "0", "1", "2", "3", "4"],
@@ -93,7 +93,7 @@ def render(name, value, chain, constants):
             f"    public static {kind} {name} = {literal};\n")
 
 
-def convert(source, constants):
+def convert(source, constants, settings_path="IGNYSettings.java"):
     # Include rules for every Minecraft version, even inactive preprocessor blocks.
     source = strip_comments(source.replace("/*$$", "").replace("$$*/", ""))
     registrations = list(re.finditer(r'\bRuleAccessor\s*<[^>]+>\s+\w+\s*=\s*', source))
@@ -104,38 +104,49 @@ def convert(source, constants):
             rf'register\s*\(\s*RuleFactory\s*\.\s*of\s*\(\s*"([A-Za-z_]\w*)"\s*,\s*({STRING}|[^)]+)\s*\)'
         ).match(source, match.end())
         if not factory:
-            raise ValueError(f"{SETTINGS}:{line}: unsupported registration")
+            raise ValueError(f"{settings_path}:{line}: unsupported registration")
         name, value = factory.groups()
         try:
             if name in fields:
                 raise ValueError("duplicate ID")
             fields[name] = render(name, value.strip(), source[factory.end():], constants)
         except (KeyError, ValueError) as exc:
-            raise ValueError(f"{SETTINGS}:{line}: {name}: {exc}") from exc
+            raise ValueError(f"{settings_path}:{line}: {name}: {exc}") from exc
 
     if not fields or len(fields) != len(re.findall(r'\bRuleFactory\s*\.\s*of\s*\(', source)):
         raise ValueError("unmatched RuleFactory calls or no rules found")
     output = ("// Generated for carpet-rules-database. Do not edit.\n"
-              "package com.liuyue.igny;\n\nimport carpet.api.settings.Rule;\n\n"
+              "import carpet.api.settings.Rule;\n\n"
               "public class IGNYSettings {\n" + "\n".join(fields.values()) + "}\n")
     if re.findall(r'public static \w+ (\w+) =', output) != list(fields):
         raise ValueError("exported rule IDs differ from source")
     return output
 
 
-def main(destination):
+def find_unique_file(root, pattern):
+    matches = sorted(path for path in root.rglob(pattern) if path.is_file())
+    if len(matches) != 1:
+        paths = ", ".join(map(str, matches))
+        raise ValueError(f"Expected one {root}/**/{pattern}, found {len(matches)}: {paths}")
+    return matches[0]
+
+
+def main(destination, source_root=Path("src")):
+    settings = find_unique_file(source_root, "IGNYSettings.java")
+    category = find_unique_file(source_root, "IGNYRuleCategory.java")
+    language = find_unique_file(source_root, "lang/en_us.json")
     constants = dict(re.findall(r'String\s+(\w+)\s*=\s*"(\w+)"',
-                                strip_comments((JAVA / "utils/IGNYRuleCategory.java").read_text("utf8"))))
-    output = convert(SETTINGS.read_text("utf8"), constants)
+                                strip_comments(category.read_text("utf8"))))
+    output = convert(settings.read_text("utf8"), constants, settings)
     # V2Parser replaces the rule ID with display text if a .name key is present.
-    translations = json.loads(LANG.read_bytes())
+    translations = json.loads(language.read_bytes())
     entries = {key: value for key, value in translations.items()
                if re.fullmatch(r"carpet\.rule\.\w+\.(desc|additional|extra\..+)", key)}
     for name in re.findall(r'public static \w+ (\w+) =', output):
         if not entries.get(f"carpet.rule.{name}.desc"):
-            raise ValueError(f"{LANG}: missing description for {name}")
+            raise ValueError(f"{language}: missing description for {name}")
     lang = (json.dumps(entries, ensure_ascii=False, indent=2) + "\n").encode()
-    for path, data in [(SETTINGS, output.encode()), (LANG, lang)]:
+    for path, data in [(OUTPUT_SETTINGS, output.encode()), (OUTPUT_LANG, lang)]:
         target = destination / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)

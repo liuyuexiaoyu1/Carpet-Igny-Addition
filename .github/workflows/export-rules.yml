@@ -4,9 +4,9 @@ on:
   push:
     branches: [master]
     paths:
-      - src/main/java/com/liuyue/igny/IGNYSettings.java
-      - src/main/java/com/liuyue/igny/utils/IGNYRuleCategory.java
-      - src/main/resources/assets/carpet-igny-addition/lang/en_us.json
+      - 'src/**/IGNYSettings.java'
+      - 'src/**/IGNYRuleCategory.java'
+      - 'src/**/lang/en_us.json'
       - .github/workflows/scripts/export_rules.py
       - .github/workflows/scripts/test_export_rules.py
       - .github/workflows/export-rules.yml
