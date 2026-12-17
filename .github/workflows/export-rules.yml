@@ -1,0 +1,54 @@
+name: Export Carpet rules
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - src/main/java/com/liuyue/igny/IGNYSettings.java
+      - src/main/java/com/liuyue/igny/utils/IGNYRuleCategory.java
+      - src/main/resources/assets/carpet-igny-addition/lang/en_us.json
+      - .github/workflows/scripts/export_rules.py
+      - .github/workflows/scripts/test_export_rules.py
+      - .github/workflows/export-rules.yml
+  workflow_dispatch:
+
+concurrency:
+  group: carpet-rules-database-support
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+      - name: Test exporter
+        run: python3 .github/workflows/scripts/test_export_rules.py
+      - name: Generate database sources
+        run: python3 .github/workflows/scripts/export_rules.py "$RUNNER_TEMP/export"
+      - name: Publish database sources
+        env:
+          BRANCH: carpet-rules-database-support
+        run: |
+          set -euo pipefail
+          source_sha=$(git rev-parse HEAD)
+          if git ls-remote --exit-code --heads origin "refs/heads/$BRANCH"; then
+            git fetch --depth=1 origin "refs/heads/$BRANCH"
+            git switch --detach FETCH_HEAD
+          elif [ "$?" = 2 ]; then
+            git switch --orphan "$BRANCH"
+          else
+            exit 1
+          fi
+          cp -R "$RUNNER_TEMP/export/src" .
+          git add -- src
+          if git diff --cached --quiet; then
+            echo "Rules are up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: sync Carpet rules from $source_sha"
+          git push origin "HEAD:refs/heads/$BRANCH"
