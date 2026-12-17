@@ -156,7 +156,7 @@
   "carpet.rule.killFakePlayerRemoveVehicle.extra.0": "cantrade: Remove the vehicle when there are no villagers or wandering merchants on it, and other entities remain the default",
   "carpet.rule.candlePlaceOnIncompleteBlock.desc": "Candle can place on incomplete block",
   "carpet.rule.commandFixnotepitch.desc": "Adjust the pitch of the note blocks within the range to zero",
-  "carpet.rule.commandFixnotepitech.extra.0": "Whether or not to generate block updated is controlled by the FixnotepitchUpdateBlock rule",
+  "carpet.rule.commandFixnotepitch.extra.0": "Whether or not to generate block updated is controlled by the FixnotepitchUpdateBlock rule",
   "carpet.rule.fixnotepitchUpdateBlock.desc":"Control whether the CommandFixnotepitech rule generates block updated",
   "carpet.rule.happyGhastNoClip.desc":"Happy Ghast has players who ride while ignoring block collisions",
   "carpet.rule.noWitherEffect.desc": "Wither, Wither Skeleton, and Wither Rose cannot grant players the Wither effect",
