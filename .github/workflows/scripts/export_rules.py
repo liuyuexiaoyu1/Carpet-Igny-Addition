@@ -7,6 +7,7 @@ from pathlib import Path
 # Keep the paths expected by the database independent of the source layout.
 OUTPUT_SETTINGS = Path("src/main/java/com/liuyue/igny/IGNYSettings.java")
 OUTPUT_LANG = Path("src/main/resources/assets/carpet-igny-addition/lang/en_us.json")
+OUTPUT_MANIFEST = Path(".carpet-rules-files")
 STRING = r'"(?:\\.|[^"\\])*"'
 QUOTED = rf"""{STRING}|'(?:\\.|[^'\\])*'"""
 INTEGER = r"-?(?:0|[1-9](?:_?[0-9])*)"
@@ -212,7 +213,9 @@ def main(destination, source_root=Path("src")):
         if not isinstance(desc, str) or not desc.strip():
             raise ValueError(f"{language}: missing description for {name}")
     lang = (json.dumps(entries, ensure_ascii=False, indent=2) + "\n").encode()
-    for path, data in [(OUTPUT_SETTINGS, output.encode()), (OUTPUT_LANG, lang)]:
+    outputs = [(OUTPUT_SETTINGS, output.encode()), (OUTPUT_LANG, lang)]
+    manifest = "".join(f"{path}\n" for path in sorted(p.as_posix() for p, _ in outputs))
+    for path, data in [*outputs, (OUTPUT_MANIFEST, manifest.encode())]:
         target = destination / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)

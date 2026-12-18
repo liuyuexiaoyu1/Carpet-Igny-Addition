@@ -47,6 +47,7 @@ jobs:
         with:
           name: carpet-rules-${{ github.run_attempt }}
           path: ${{ runner.temp }}/export/
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
 
@@ -81,14 +82,19 @@ jobs:
           # Only remove previously exported files, preserving unrelated content.
           manifest=.carpet-rules-files
           if [[ -f "$manifest" ]]; then
-            while IFS= read -r file; do
+            while IFS= read -r file || [[ -n "$file" ]]; do
               file="${file%$'\r'}"
               [[ "$file" == src/* && "$file" != *..* ]] || exit 1
               git --literal-pathspecs rm --ignore-unmatch -- "$file"
             done < "$manifest"
           fi
-          (cd "$RUNNER_TEMP/export" && find src -type f | sort) > "$manifest"
-          test "$(wc -l < "$manifest")" -eq 2
+          exported_manifest="$RUNNER_TEMP/export/$manifest"
+          test -s "$exported_manifest"
+          tr -d '\r' < "$exported_manifest" > "$manifest"
+          while IFS= read -r file || [[ -n "$file" ]]; do
+            [[ "$file" == src/* && "$file" != *..* ]] || exit 1
+          done < "$manifest"
+          diff -u "$manifest" <(cd "$RUNNER_TEMP/export" && find src -type f | LC_ALL=C sort)
           cp -R "$RUNNER_TEMP/export/src" .
           git add -A -- src "$manifest"
           if git diff --cached --quiet; then

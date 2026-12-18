@@ -49,7 +49,12 @@ class ExportTests(unittest.TestCase):
             main(out, src)
             java = out / "src/main/java/com/liuyue/igny/IGNYSettings.java"
             lang = out / "src/main/resources/assets/carpet-igny-addition/lang/en_us.json"
+            manifest = out / ".carpet-rules-files"
             self.assertNotIn("package ", java.read_text("utf8"))
+            self.assertEqual(manifest.read_text("utf8").splitlines(), [
+                "src/main/java/com/liuyue/igny/IGNYSettings.java",
+                "src/main/resources/assets/carpet-igny-addition/lang/en_us.json",
+            ])
             self.assertEqual(json.loads(lang.read_bytes()), {
                 "carpet.rule.realId.desc": "Example",
                 "carpet.rule.realId.extra.0": "Extra",
