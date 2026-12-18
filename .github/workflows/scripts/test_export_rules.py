@@ -109,8 +109,8 @@ class ExportTests(unittest.TestCase):
 
     def test_numeric_literals(self):
         for value, result in [
-            ("36_000", "int realId = 36000"), ("12_000_000_000L", "long realId = 12000000000"),
-            ("-1.25f", "float realId = -1.25"), ("2.5e-3D", "double realId = 2.5e-3"),
+            ("36_000", "int realId = 36000"), ("12_000_000_000L", "long realId = 12000000000L"),
+            ("-1.25f", "float realId = -1.25f"), ("2.5e-3D", "double realId = 2.5e-3D"),
             ("0.5", "double realId = 0.5"), ('"1_000L"', 'String realId = "1_000L"'),
         ]:
             with self.subTest(value=value):

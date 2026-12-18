@@ -58,13 +58,13 @@ def calls(chain):
 def default_value(value, types):
     if value in ("true", "false"):
         return "boolean", value, ["true", "false"]
-    # The database displays the literal verbatim, including Java suffixes.
+    # Keep Java type suffixes so exported numeric fields remain valid Java.
     if re.fullmatch(INTEGER + r"[Ll]?", value):
         kind = "long" if value[-1] in "Ll" else "int"
-        return kind, value.rstrip("Ll").replace("_", ""), []
+        return kind, value.replace("_", ""), []
     if re.fullmatch(DECIMAL, value) and re.search(r"[.eEfFdD]", value):
         kind = "float" if value[-1] in "Ff" else "double"
-        return kind, value.rstrip("fFdD").replace("_", ""), []
+        return kind, value.replace("_", ""), []
     if re.fullmatch(STRING, value):
         return "String", value, []
     kind, _, constant = value.partition(".")
