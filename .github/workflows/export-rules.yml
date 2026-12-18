@@ -34,8 +34,8 @@ jobs:
       - uses: actions/checkout@v7
         id: source
         with:
-          # Test the PR merge commit. Manual exports always use master.
-          ref: ${{ github.event_name == 'pull_request' && github.sha || 'refs/heads/master' }}
+          # Test the PR merge commit or pushed commit. Manual exports always use master.
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'refs/heads/master' || github.sha }}
           persist-credentials: false
       - name: Test exporter
         run: python3 .github/workflows/scripts/test_export_rules.py
