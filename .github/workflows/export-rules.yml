@@ -1,0 +1,107 @@
+name: Export Carpet rules
+
+on:
+  push:
+    branches: [master]
+    paths: &inputs
+      - 'src/**/IGNYSettings.java'
+      - 'src/**/IGNYRuleCategory.java'
+      - 'src/**/LinkedContainerManager.java'
+      - 'src/**/RuleFactory.java'
+      - 'src/**/CommandPermissionLevel.java'
+      - 'src/**/lang/en_us.json'
+      - .github/workflows/scripts/export_rules.py
+      - .github/workflows/scripts/test_export_rules.py
+      - .github/workflows/export-rules.yml
+  pull_request:
+    branches: [master]
+    paths: *inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carpet-rules-database-support-${{ github.event.pull_request.number || 'publish' }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      source_sha: ${{ steps.source.outputs.commit }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+        id: source
+        with:
+          # Test the PR merge commit or pushed commit. Manual exports always use master.
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'refs/heads/master' || github.sha }}
+          persist-credentials: false
+      - name: Test exporter
+        run: python3 .github/workflows/scripts/test_export_rules.py
+      - name: Generate database sources
+        run: python3 .github/workflows/scripts/export_rules.py "$RUNNER_TEMP/export"
+      - uses: actions/upload-artifact@v7
+        id: upload
+        if: github.event_name != 'pull_request'
+        with:
+          name: carpet-rules-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/export/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: validate
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.validate.outputs.source_sha }}
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.validate.outputs.artifact_id }}
+          path: ${{ runner.temp }}/export
+      - name: Publish database sources
+        env:
+          BRANCH: carpet-rules-database-support
+        run: |
+          set -euo pipefail
+          source_sha=$(git rev-parse HEAD)
+          if git ls-remote --exit-code --heads origin "refs/heads/$BRANCH"; then
+            git fetch --depth=1 origin "refs/heads/$BRANCH"
+            git switch --detach FETCH_HEAD
+          elif [ "$?" = 2 ]; then
+            git switch --orphan "$BRANCH"
+          else
+            exit 1
+          fi
+          # Only remove previously exported files, preserving unrelated content.
+          manifest=.carpet-rules-files
+          if [[ -f "$manifest" ]]; then
+            while IFS= read -r file || [[ -n "$file" ]]; do
+              file="${file%$'\r'}"
+              [[ "$file" == src/* && "$file" != *..* ]] || exit 1
+              git --literal-pathspecs rm --ignore-unmatch -- "$file"
+            done < "$manifest"
+          fi
+          exported_manifest="$RUNNER_TEMP/export/$manifest"
+          test -s "$exported_manifest"
+          tr -d '\r' < "$exported_manifest" > "$manifest"
+          while IFS= read -r file || [[ -n "$file" ]]; do
+            [[ "$file" == src/* && "$file" != *..* ]] || exit 1
+          done < "$manifest"
+          diff -u "$manifest" <(cd "$RUNNER_TEMP/export" && find src -type f | LC_ALL=C sort)
+          cp -R "$RUNNER_TEMP/export/src" .
+          git add -A -- src "$manifest"
+          if git diff --cached --quiet; then
+            echo "Rules are up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: sync Carpet rules from $source_sha"
+          git push origin "HEAD:refs/heads/$BRANCH"

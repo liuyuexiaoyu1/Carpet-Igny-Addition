@@ -173,7 +173,7 @@
   "carpet.rule.candlePlaceOnIncompleteBlock.desc": "蜡烛可以直接放置在上表面不完整方块上",
   "carpet.rule.commandFixnotepitch.name": "音符盒音高命令权限",
   "carpet.rule.commandFixnotepitch.desc": "调整范围内的音符盒的音高",
-  "carpet.rule.commandFixnotepitech.extra.0": "是否产生方块更新由fixnotepitchUpdateBlock规则控制",
+  "carpet.rule.commandFixnotepitch.extra.0": "是否产生方块更新由fixnotepitchUpdateBlock规则控制",
   "carpet.rule.fixnotepitchUpdateBlock.name":"/fixnotepitch命令产生方块更新",
   "carpet.rule.fixnotepitchUpdateBlock.desc":"控制/fixnotepitch命令是否产生方块更新",
   "carpet.rule.happyGhastNoClip.name": "快乐恶魂无碰撞",

@@ -166,7 +166,7 @@ Candle can place on incomplete block.
 
 ## fixnotepitchUpdateBlock
 
-Control `commandFixnotepitech` to sending block update.
+Control `commandFixnotepitch` to sending block update.
 
 - Type: `boolean`
 - Default Value: `false`

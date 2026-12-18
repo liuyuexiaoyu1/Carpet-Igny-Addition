@@ -161,7 +161,7 @@ canBoatTrade：当载具上有村民或者流浪商人时移除载具，其他�
 
 ## Fixnotepitch指令产生方块更新 (fixnotepitchUpdateBlock)
 
-控制`commandFixnotepitech`规则是否产生方块更新。
+控制`commandFixnotepitch`规则是否产生方块更新。
 
 - 类型: `boolean`
 - 默认值: `false`
