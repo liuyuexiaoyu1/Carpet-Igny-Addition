@@ -4,6 +4,7 @@ import com.liuyue.igny.IGNYSettings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.MovingPistonBlock;
 import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,9 +27,18 @@ public abstract class MovingPistonBlockMixin extends BaseEntityBlock {
 
     @Override
     public @NotNull VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
-        PistonMovingBlockEntity pistonBlockEntity = this.getBlockEntity(level, pos);
-        return pistonBlockEntity != null && IGNYSettings.HONEY_BLOCK_SUPPORTS_BLOCKS.value()
-                ? pistonBlockEntity.getMovedState().getBlockSupportShape(level, pos)
-                : super.getBlockSupportShape(state, level, pos);
+        if (IGNYSettings.HONEY_BLOCK_SUPPORTS_BLOCKS.value()) {
+            PistonMovingBlockEntity pistonBlockEntity = this.getBlockEntity(level, pos);
+            if (pistonBlockEntity != null && !pistonBlockEntity.isSourcePiston() && pistonBlockEntity.getMovedState().is(Blocks.HONEY_BLOCK)) {
+                return pistonBlockEntity.getMovedState()
+                        .getBlockSupportShape(level, pos)
+                        .move(
+                                pistonBlockEntity.getXOff(1.0F),
+                                pistonBlockEntity.getYOff(1.0F),
+                                pistonBlockEntity.getZOff(1.0F)
+                        );
+            }
+        }
+        return super.getBlockSupportShape(state, level, pos);
     }
 }
